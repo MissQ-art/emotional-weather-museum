@@ -1,0 +1,5607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情绪气象局 | 天气与心境数字艺术博物馆</title>
+  <style>
+/* ==========================================================================
+   情绪气象局 | Bureau of Emotional Meteorology
+   极简暗黑美术馆 × 气象观测站视觉体系
+   ========================================================================== */
+
+:root {
+  --bg-deep: #060910;
+  --bg-panel: rgba(10, 15, 25, 0.62);
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --text-primary: #eef3fb;
+  --text-secondary: rgba(226, 235, 248, 0.68);
+  --text-muted: rgba(200, 214, 234, 0.45);
+  --accent-cyan: #6ce5e8;
+  --accent-gold: #f5c97b;
+  --accent-violet: #a78bfa;
+  --accent-rose: #fb7185;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 电影级极淡暗角质感 */
+.cinema-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(2, 4, 10, 0.52) 100%);
+}
+
+/* 轻盈美术馆艺术跟随光环 */
+.art-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(108, 229, 232, 0.45);
+  box-shadow: 0 0 18px rgba(108, 229, 232, 0.16);
+  pointer-events: none;
+  z-index: 260;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, opacity 0.3s ease;
+}
+
+.art-cursor.visible {
+  opacity: 1;
+}
+
+.art-cursor.hovering {
+  width: 18px;
+  height: 18px;
+  border-color: rgba(245, 201, 123, 0.85);
+}
+
+/* 纯净沉浸模式（一键隐藏非画布 UI，适合全屏欣赏与演示录屏） */
+body.zen-mode .top-nav,
+body.zen-mode .control-panel,
+body.zen-mode .hud-top-left,
+body.zen-mode .hud-bottom-left,
+body.zen-mode .game-hud,
+body.zen-mode .plaque-drawer,
+body.zen-mode .lobby-overlay {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.35s ease;
+}
+
+.zen-exit-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 28px;
+  z-index: 220;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(8, 12, 22, 0.48);
+  color: rgba(238, 243, 251, 0.8);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.zen-exit-btn:hover {
+  background: rgba(108, 229, 232, 0.22);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+/* 顶部四枚气象漫游迷你印记点 */
+.stamp-mini-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stamp-mini-dots i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.35s ease;
+}
+
+.stamp-mini-dots i.lit {
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px var(--accent-gold);
+}
+
+/* 展厅切换序幕转场浮层 */
+.hall-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 15, 0.58);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.hall-transition.show {
+  opacity: 1;
+}
+
+.transition-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateY(10px);
+  transition: transform 0.36s ease;
+}
+
+.hall-transition.show .transition-inner {
+  transform: translateY(0);
+}
+
+.transition-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--accent-cyan);
+}
+
+.transition-title {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.transition-en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  color: var(--text-muted);
+}
+
+/* 可展开的「展厅气象志 / 策展展签」抽屉 */
+.plaque-drawer {
+  position: fixed;
+  top: 78px;
+  left: 32px;
+  width: min(360px, 88vw);
+  padding: 20px 22px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.plaque-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-hairline);
+  padding-bottom: 10px;
+}
+
+.plaque-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent-gold);
+}
+
+.mini-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mini-close-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.plaque-drawer h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.plaque-section h4 {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent-cyan);
+  margin-bottom: 5px;
+}
+
+.plaque-section p {
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+/* ==================== 顶部导航栏 ==================== */
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(6, 9, 16, 0.88) 0%, rgba(6, 9, 16, 0.35) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 12px var(--accent-cyan);
+  animation: pulseDot 3s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-cn {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.brand-en {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-btn .nav-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.nav-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-btn.active {
+  color: var(--text-primary);
+  background: rgba(108, 229, 232, 0.12);
+  border-color: rgba(108, 229, 232, 0.4);
+}
+
+.nav-btn.active .nav-num {
+  color: var(--accent-cyan);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-strong);
+}
+
+.audio-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.audio-bars i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  background: var(--text-muted);
+  border-radius: 1px;
+  transition: height 0.2s ease, background 0.2s ease;
+}
+
+.audio-bars.playing i {
+  background: var(--accent-cyan);
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+.audio-bars.playing i:nth-child(2) { animation-delay: 0.15s; }
+.audio-bars.playing i:nth-child(3) { animation-delay: 0.3s; }
+.audio-bars.playing i:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes eqBounce {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+
+/* ==================== 展厅舞台容器 ==================== */
+.museum-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.exhibit-view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.exhibit-view.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ==================== 进入页：大厅 ==================== */
+.lobby-overlay {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  padding: 88px 48px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.lobby-overlay > * {
+  pointer-events: auto;
+}
+
+.lobby-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.lobby-title {
+  margin-top: 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.12;
+  background: linear-gradient(120deg, #ffffff 15%, #b8e8f5 55%, #f5d89e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  color: var(--accent-cyan);
+  margin-bottom: 10px;
+}
+
+.title-en {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+.lobby-desc {
+  max-width: 600px;
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.lobby-cta-row {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.lobby-mood-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  transition: color 0.3s ease;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(108, 229, 232, 0.55);
+  background: linear-gradient(135deg, rgba(108, 229, 232, 0.22), rgba(167, 139, 250, 0.18));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: all 0.28s ease;
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(108, 229, 232, 0.25);
+  border-color: var(--accent-cyan);
+  background: linear-gradient(135deg, rgba(108, 229, 232, 0.34), rgba(167, 139, 250, 0.28));
+}
+
+.primary-btn.small {
+  padding: 10px 18px;
+  font-size: 13px;
+  width: 100%;
+}
+
+.secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: var(--border-strong);
+}
+
+.secondary-btn.active {
+  background: rgba(108, 229, 232, 0.2);
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+}
+
+/* 展厅入口卡片网格 */
+.exhibit-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.exhibit-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(11, 16, 28, 0.56);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+}
+
+.exhibit-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(108, 229, 232, 0.5);
+  background: rgba(16, 24, 42, 0.78);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-cyan);
+  letter-spacing: 0.1em;
+}
+
+.card-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+}
+
+.exhibit-card h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 8px;
+  letter-spacing: 0.08em;
+}
+
+.exhibit-card p {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.card-metric {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-gold);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 10px;
+}
+
+/* ==================== 展区通用 HUD 与面板 ==================== */
+.glass-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 86px;
+  left: 32px;
+  max-width: 420px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hall-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.hud-top-left h2 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.hall-quote {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.sky-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--accent-gold);
+  background: rgba(8, 12, 22, 0.52);
+  border: 1px solid rgba(245, 201, 123, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.control-panel {
+  position: absolute;
+  top: 86px;
+  right: 32px;
+  width: 312px;
+  padding: 20px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-title {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--accent-cyan);
+  text-transform: uppercase;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.control-label strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(108, 229, 232, 0.7);
+  cursor: pointer;
+}
+
+.panel-btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.panel-btn-row.vertical {
+  flex-direction: column;
+}
+
+.panel-btn-row > button {
+  flex: 1;
+}
+
+.palette-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.chip-btn {
+  padding: 7px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.chip-btn.active {
+  color: #ffffff;
+  background: rgba(108, 229, 232, 0.18);
+  border-color: var(--accent-cyan);
+}
+
+.hint-text {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 12px;
+}
+
+.hud-bottom-left.telemetry {
+  position: absolute;
+  bottom: 26px;
+  left: 32px;
+  z-index: 20;
+  display: flex;
+  gap: 28px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: rgba(8, 12, 22, 0.55);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.telemetry div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.telemetry span {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.telemetry strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 三号厅：交互小游戏 ==================== */
+.game-hud {
+  position: absolute;
+  top: 86px;
+  right: 32px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-hairline);
+  backdrop-filter: blur(16px);
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-stat span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.hud-stat strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.clarity-stat {
+  width: 120px;
+}
+
+.clarity-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.clarity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6ce5e8, #f5c97b);
+  transition: width 0.25s ease;
+}
+
+.game-modal {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, 90vw);
+  padding: 32px;
+  z-index: 30;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.modal-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent-cyan);
+}
+
+.game-modal h3 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.game-modal p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.game-rules {
+  list-style: none;
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.game-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+
+.game-rules li strong {
+  white-space: nowrap;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot.gold { background: #f5c97b; box-shadow: 0 0 10px #f5c97b; }
+.dot.cyan { background: #6ce5e8; box-shadow: 0 0 10px #6ce5e8; }
+.dot.red { background: #fb7185; box-shadow: 0 0 10px #fb7185; }
+
+.report-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 6px 0;
+}
+
+.report-item {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-item span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.report-item strong {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--accent-gold);
+}
+
+.report-chart-wrap {
+  width: 100%;
+  padding: 10px 12px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+}
+
+.report-chart-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-align: left;
+  margin-bottom: 6px;
+}
+
+#reportChartCanvas {
+  width: 100%;
+  height: 72px;
+  display: block;
+}
+
+/* ==================== 四号厅：摄像头体感小窗 ==================== */
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+}
+
+.status-pill.live .status-dot {
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.cam-preview {
+  position: absolute;
+  bottom: 26px;
+  right: 32px;
+  width: 184px;
+  padding: 10px;
+  z-index: 25;
+}
+
+.cam-preview-header {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+#motionPreviewCanvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  background: #05080f;
+}
+
+/* ==================== 策展手记弹窗 ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 10, 0.74);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.about-dialog {
+  position: relative;
+  width: min(640px, 94vw);
+  padding: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.about-dialog h2 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.about-dialog > p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.about-features > div {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-hairline);
+}
+
+.about-features h4 {
+  font-size: 13px;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+
+.about-features p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* 策展护照漫游印记区 */
+.passport-section {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.passport-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.passport-head strong {
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+.passport-stamps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.stamp-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  transition: all 0.3s ease;
+}
+
+.stamp-chip i {
+  font-style: normal;
+  opacity: 0.4;
+}
+
+.stamp-chip.lit {
+  background: rgba(245, 201, 123, 0.12);
+  border: 1px solid rgba(245, 201, 123, 0.45);
+  color: var(--text-primary);
+}
+
+.stamp-chip.lit i {
+  opacity: 1;
+}
+
+.shortcut-bar {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.shortcut-bar code {
+  font-family: var(--font-mono);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-cyan);
+  font-size: 11px;
+}
+
+/* ==================== 响应式适配 ==================== */
+@media (max-width: 1080px) {
+  .exhibit-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brand-en {
+    display: none;
+  }
+  .nav-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .nav-btn .nav-num {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-nav {
+    padding: 0 14px;
+  }
+  .nav-links {
+    display: none;
+  }
+  .lobby-overlay {
+    padding: 80px 20px 24px;
+    overflow-y: auto;
+  }
+  .exhibit-cards {
+    grid-template-columns: 1fr;
+  }
+  .control-panel {
+    top: auto;
+    bottom: 20px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+  .hud-bottom-left.telemetry {
+    display: none;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- 极淡胶片暗角质感层 & 轻盈艺术跟随光环 -->
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div class="art-cursor" id="artCursor" aria-hidden="true"></div>
+
+  <!-- 纯净沉浸模式退出浮钮 -->
+  <button class="zen-exit-btn hidden" id="zenExitBtn" title="退出纯净沉浸模式 (快捷键 H)">
+    退出纯净模式 · H
+  </button>
+
+  <!-- 展厅切换序幕转场浮层 -->
+  <div class="hall-transition" id="hallTransition" aria-hidden="true">
+    <div class="transition-inner">
+      <span class="transition-code" id="transitionCode">HALL 01</span>
+      <h2 class="transition-title" id="transitionTitle">沉思雨幕</h2>
+      <span class="transition-en" id="transitionEn">MELANCHOLY RAIN</span>
+    </div>
+  </div>
+
+  <!-- 顶部常驻导航栏 -->
+  <header class="top-nav" id="topNav">
+    <div class="brand" data-target="lobby" title="返回博物馆大厅">
+      <span class="brand-dot"></span>
+      <div class="brand-text">
+        <span class="brand-cn">情绪气象局</span>
+        <span class="brand-en">BUREAU OF EMOTIONAL METEOROLOGY</span>
+      </div>
+    </div>
+
+    <nav class="nav-links" aria-label="展厅导航">
+      <button class="nav-btn active" data-target="lobby">
+        <span class="nav-num">00</span> 入口大厅
+      </button>
+      <button class="nav-btn" data-target="rain">
+        <span class="nav-num">01</span> 沉思雨幕
+      </button>
+      <button class="nav-btn" data-target="aurora">
+        <span class="nav-num">02</span> 极光频谱
+      </button>
+      <button class="nav-btn" data-target="game">
+        <span class="nav-num">03</span> 捕风拾晴
+      </button>
+      <button class="nav-btn" data-target="wind">
+        <span class="nav-num">04</span> 风语体感
+      </button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="plaqueToggleBtn" title="查看当前展厅的气象科普与情绪心理学展签">
+        展厅志
+      </button>
+      <button class="icon-btn" id="zenToggleBtn" title="纯净沉浸欣赏模式（隐藏界面控件，快捷键 H）">
+        纯净
+      </button>
+      <button class="icon-btn" id="audioToggleBtn" title="开启或静音环境音效（快捷键 M）">
+        <span class="audio-bars" id="audioBars">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span id="audioToggleLabel">声音: 开</span>
+      </button>
+      <button class="icon-btn passport-btn" id="aboutBtn" title="查看策展手记与漫游气象印记">
+        <span class="stamp-mini-dots" id="stampMiniDots">
+          <i data-stamp="rain"></i><i data-stamp="aurora"></i><i data-stamp="game"></i><i data-stamp="wind"></i>
+        </span>
+        <span id="stampCountLabel">印记 0/4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 可展开的「展厅气象志 / 策展展签」抽屉 -->
+  <aside class="plaque-drawer glass-panel hidden" id="plaqueDrawer">
+    <div class="plaque-header">
+      <span class="plaque-tag" id="plaqueTag">CURATORIAL PLAQUE · HALL 00</span>
+      <button class="mini-close-btn" id="closePlaqueBtn" aria-label="关闭展签">✕</button>
+    </div>
+    <h3 id="plaqueTitle">情绪与气象的诗意同构</h3>
+    <div class="plaque-section">
+      <h4>气象学注脚</h4>
+      <p id="plaqueScience"></p>
+    </div>
+    <div class="plaque-section">
+      <h4>情绪心理学解读</h4>
+      <p id="plaquePsych"></p>
+    </div>
+  </aside>
+
+  <!-- 主视口区域 -->
+  <main class="museum-stage">
+    <!-- ================= 00 进入页：入口大厅 ================= -->
+    <section class="exhibit-view active" id="view-lobby">
+      <canvas class="bg-canvas" id="lobbyCanvas"></canvas>
+
+      <div class="lobby-overlay">
+        <div class="lobby-meta">
+          <span>EXHIBITION NO. 2026-EM</span>
+          <span>•</span>
+          <span>DIGITAL VISUAL DESIGN MUSEUM</span>
+          <span>•</span>
+          <span id="liveClock">00:00:00 UTC+8</span>
+        </div>
+
+        <h1 class="lobby-title">
+          <span class="title-sub">每一场天气，都是天空正在经历的情绪</span>
+          情绪气象局
+          <span class="title-en">BUREAU OF EMOTIONAL METEOROLOGY</span>
+        </h1>
+
+        <p class="lobby-desc">
+          这是一座将气象现象与人类内心波动相映射的线上数字艺术博物馆。<br />
+          穿过暴雨的内省、极光的敬畏、阴霾后的放晴与自由流动的风，用视觉、声音与身体感知情绪的形状。
+        </p>
+
+        <div class="lobby-cta-row">
+          <button class="primary-btn" id="enterMuseumBtn">
+            开启视听导览 · 步入一号厅
+            <span class="arrow">→</span>
+          </button>
+          <span class="lobby-mood-hint" id="lobbyMoodHint">悬停下方展区卡片，预览对应情绪气象色谱</span>
+        </div>
+
+        <div class="exhibit-cards">
+          <article class="exhibit-card" data-target="rain" data-mood="rain">
+            <div class="card-head">
+              <span class="card-index">HALL 01</span>
+              <span class="card-tag">视觉动画 · 音画互动</span>
+            </div>
+            <h3>沉思雨幕</h3>
+            <p>暴雨与忧郁的宣泄。调节气压与风切变，聆听实时合成雨声并触发电光涟漪。</p>
+            <div class="card-metric">情绪映射：内省 / 释怀</div>
+          </article>
+
+          <article class="exhibit-card" data-target="aurora" data-mood="aurora">
+            <div class="card-head">
+              <span class="card-index">HALL 02</span>
+              <span class="card-tag">音画互动 · 生成艺术</span>
+            </div>
+            <h3>极光频谱</h3>
+            <p>地磁暴与宇宙敬畏。指尖牵引丝绸极光，支持麦克风或导入本地音乐实时驱动。</p>
+            <div class="card-metric">情绪映射：敬畏 / 宁静</div>
+          </article>
+
+          <article class="exhibit-card" data-target="game" data-mood="game">
+            <div class="card-head">
+              <span class="card-index">HALL 03</span>
+              <span class="card-tag">交互小游戏</span>
+            </div>
+            <h3>捕风拾晴</h3>
+            <p>驱散焦虑阴霾。在25秒内收集晴光碎片、躲避雷暴，生成并收藏专属情绪气象明信片。</p>
+            <div class="card-metric">情绪映射：焦灼 → 释然</div>
+          </article>
+
+          <article class="exhibit-card" data-target="wind" data-mood="wind">
+            <div class="card-head">
+              <span class="card-index">HALL 04</span>
+              <span class="card-tag">体感交互 · 粒子流体</span>
+            </div>
+            <h3>风语体感</h3>
+            <p>流动与释放。开启摄像头挥手或切换三套风场力学模式，让千枚风羽随律动起舞。</p>
+            <div class="card-metric">情绪映射：自由 / 舒展</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 01 一号厅：沉思雨幕 ================= -->
+    <section class="exhibit-view" id="view-rain">
+      <canvas class="bg-canvas" id="rainCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hall-badge">HALL 01 · MELANCHOLY RAIN</div>
+        <h2>沉思雨幕</h2>
+        <p class="hall-quote">“雨落下来，并不是天空在哭泣，而是积压已久的气压终于找到了出口。”</p>
+      </div>
+
+      <aside class="control-panel glass-panel">
+        <div class="panel-title">气象参数观测台</div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>降雨强度（情绪浓度）</span>
+            <strong id="rainIntensityVal">65%</strong>
+          </div>
+          <input type="range" id="rainIntensity" min="15" max="100" value="65" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>风切变角度</span>
+            <strong id="rainWindVal">12°</strong>
+          </div>
+          <input type="range" id="rainWind" min="-35" max="35" value="12" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>云层湿度（雾感）</span>
+            <strong id="rainMistVal">50%</strong>
+          </div>
+          <input type="range" id="rainMist" min="10" max="100" value="50" />
+        </div>
+
+        <div class="panel-btn-row">
+          <button class="secondary-btn" id="triggerThunderBtn">⚡ 触发远雷闪电</button>
+          <button class="secondary-btn" id="rainDropChimeBtn">💧 滴落空灵音符</button>
+        </div>
+
+        <div class="panel-btn-row">
+          <button class="secondary-btn" id="rainAutoPianoBtn">🎹 雨夜音阶: 关</button>
+          <button class="secondary-btn active" id="rainPoetryBtn">✨ 诗意雨词: 开</button>
+        </div>
+
+        <div class="hint-text">
+          交互提示：轻划夜空可用微风拨动雨丝；点击或拖拽任意位置，可激起水滴五声音阶与电光涟漪。
+        </div>
+      </aside>
+
+      <div class="hud-bottom-left telemetry">
+        <div><span>气压</span><strong id="rainPressure">994.2 hPa</strong></div>
+        <div><span>降水率</span><strong id="rainRate">42.8 mm/h</strong></div>
+        <div><span>心境指数</span><strong>内省 · 平静</strong></div>
+      </div>
+    </section>
+
+    <!-- ================= 02 二号厅：极光频谱 ================= -->
+    <section class="exhibit-view" id="view-aurora">
+      <canvas class="bg-canvas" id="auroraCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hall-badge">HALL 02 · AWE AURORA</div>
+        <h2>极光频谱</h2>
+        <p class="hall-quote">“太阳风跨越一亿五千万公里撞向极地磁场，把无声的能量谱写成夜空的交响。”</p>
+      </div>
+
+      <aside class="control-panel glass-panel">
+        <div class="panel-title">地磁视听合成器</div>
+
+        <div class="control-group">
+          <div class="control-label"><span>极光光谱色系</span></div>
+          <div class="palette-row" id="auroraPalettes">
+            <button class="chip-btn active" data-palette="iceland">冰岛翠绿</button>
+            <button class="chip-btn" data-palette="storm">磁暴紫红</button>
+            <button class="chip-btn" data-palette="polar">极夜靛蓝</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>磁层波动速度</span>
+            <strong id="auroraSpeedVal">1.0x</strong>
+          </div>
+          <input type="range" id="auroraSpeed" min="3" max="25" value="10" />
+        </div>
+
+        <div class="panel-btn-row vertical">
+          <button class="secondary-btn" id="auroraAutoBtn">🎵 开启自动冥想演奏</button>
+          <button class="secondary-btn" id="auroraMicBtn">🎙️ 开启麦克风声波驱动</button>
+          <button class="secondary-btn" id="auroraUploadBtn">🎧 导入本地音乐驱动极光</button>
+          <input type="file" id="auroraMusicInput" accept="audio/*" class="sr-only" />
+        </div>
+
+        <div class="hint-text" id="auroraHint">
+          交互提示：划过夜空可用指尖磁场抬升极光并洒下星尘；点击可激发极光光柱；也支持导入任意本地音频驱动极光起舞。
+        </div>
+      </aside>
+
+      <div class="hud-bottom-left telemetry">
+        <div><span>地磁指数</span><strong id="auroraKp">Kp 5.4</strong></div>
+        <div><span>当前音高</span><strong id="auroraFreq">432 Hz</strong></div>
+        <div><span>输入源</span><strong id="auroraSource">磁场触控合成器</strong></div>
+      </div>
+    </section>
+
+    <!-- ================= 03 三号厅：捕风拾晴（交互小游戏） ================= -->
+    <section class="exhibit-view" id="view-game">
+      <canvas class="bg-canvas" id="gameCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hall-badge">HALL 03 · CATCH THE CLEAR</div>
+        <h2>捕风拾晴</h2>
+        <p class="hall-quote">“阴霾从来不是永恒的底色，每一次主动捕捉微光，都在改写天空的天气。”</p>
+        <div class="sky-stage-pill" id="skyStagePill">当前天象：云层蓄积</div>
+      </div>
+
+      <!-- 游戏进行中 HUD -->
+      <div class="game-hud" id="gameHud">
+        <div class="hud-stat">
+          <span>晴朗积分</span>
+          <strong id="gameScore">0</strong>
+        </div>
+        <div class="hud-stat">
+          <span>连续拾光</span>
+          <strong id="gameCombo">x1</strong>
+        </div>
+        <div class="hud-stat">
+          <span>剩余时间</span>
+          <strong id="gameTime">25s</strong>
+        </div>
+        <div class="hud-stat clarity-stat">
+          <span>天空澄澈度</span>
+          <div class="clarity-bar">
+            <div class="clarity-fill" id="gameClarityFill" style="width: 35%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 游戏开始弹窗 -->
+      <div class="game-modal glass-panel" id="gameStartModal">
+        <span class="modal-eyebrow">INTERACTIVE THERAPEUTIC GAME</span>
+        <h3>捕风拾晴 · 情绪放晴计划</h3>
+        <p>移动鼠标（或手指）控制「集光观测环」，在 25 秒内让阴沉的天空重现晴朗：</p>
+        <ul class="game-rules">
+          <li><span class="dot gold"></span> <strong>金色晴光</strong>：+10 分，提升天空澄澈度与连击</li>
+          <li><span class="dot cyan"></span> <strong>彩虹露珠</strong>：+30 分，释放净化光波驱散周围阴云</li>
+          <li><span class="dot red"></span> <strong>低气压雷暴</strong>：碰撞扣除 15% 澄澈度并重置连击，请灵活躲避</li>
+        </ul>
+        <button class="primary-btn" id="startGameBtn">开始 25 秒气象观测</button>
+      </div>
+
+      <!-- 游戏结算弹窗（带澄澈度变化曲线 + 高清明信片导出） -->
+      <div class="game-modal glass-panel hidden" id="gameEndModal">
+        <span class="modal-eyebrow">EMOTIONAL WEATHER REPORT</span>
+        <h3 id="reportTitle">万里晴空</h3>
+        <p class="report-quote" id="reportQuote">你的专注驱散了所有低气压，内心正迎来最通透的晴日。</p>
+
+        <div class="report-grid">
+          <div class="report-item">
+            <span>最终积分</span>
+            <strong id="reportScore">0</strong>
+          </div>
+          <div class="report-item">
+            <span>最高连击</span>
+            <strong id="reportMaxCombo">0</strong>
+          </div>
+          <div class="report-item">
+            <span>天空澄澈度</span>
+            <strong id="reportClarity">0%</strong>
+          </div>
+        </div>
+
+        <div class="report-chart-wrap">
+          <div class="report-chart-label">25秒情绪放晴曲线 · CLARITY TIMELINE</div>
+          <canvas id="reportChartCanvas" width="380" height="72"></canvas>
+        </div>
+
+        <div class="panel-btn-row" style="width: 100%;">
+          <button class="primary-btn small" id="downloadPostcardBtn">📷 保存情绪气象明信片</button>
+        </div>
+        <div class="panel-btn-row" style="width: 100%;">
+          <button class="secondary-btn" id="restartGameBtn">↻ 再次观测</button>
+          <button class="secondary-btn" data-target="wind">前往四号厅 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 四号厅：风语体感 ================= -->
+    <section class="exhibit-view" id="view-wind">
+      <canvas class="bg-canvas" id="windCanvas"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hall-badge">HALL 04 · KINETIC WIND</div>
+        <h2>风语体感</h2>
+        <p class="hall-quote">“情绪如风，唯有让身体自由舒展，凝滞的空气才会重新流动起来。”</p>
+      </div>
+
+      <aside class="control-panel glass-panel">
+        <div class="panel-title">体感与风场控制台</div>
+
+        <div class="status-pill" id="camStatusPill">
+          <span class="status-dot"></span>
+          <span id="camStatusText">当前模式：鼠标/触控风场</span>
+        </div>
+
+        <div class="panel-btn-row vertical">
+          <button class="primary-btn small" id="toggleCamBtn">📷 开启摄像头体感交互</button>
+          <button class="secondary-btn" id="windBurstBtn">🌀 释放中央涡旋气流</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>风场力学形态</span></div>
+          <div class="palette-row" id="windFieldModes">
+            <button class="chip-btn active" data-mode="flow">自由气流</button>
+            <button class="chip-btn" data-mode="vortex">引力气旋</button>
+            <button class="chip-btn" data-mode="converge">星环聚散</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>体感灵敏度</span>
+            <strong id="windSensVal">中</strong>
+          </div>
+          <input type="range" id="windSensitivity" min="1" max="3" value="2" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>气流配色</span></div>
+          <div class="palette-row" id="windPalettes">
+            <button class="chip-btn active" data-palette="dawn">晨雾金</button>
+            <button class="chip-btn" data-palette="breeze">青岚风</button>
+            <button class="chip-btn" data-palette="sakura">晚霞粉</button>
+          </div>
+        </div>
+
+        <div class="hint-text">
+          交互提示：开启摄像头后对着镜头挥手即可化作真实风场；也可切换上方三种风场力学形态，体验气流、气旋与星环聚散。
+        </div>
+      </aside>
+
+      <!-- 摄像头点阵视觉反馈小窗 -->
+      <div class="cam-preview glass-panel hidden" id="camPreviewBox">
+        <div class="cam-preview-header">
+          <span>MOTION SENSOR · LIVE</span>
+          <span id="motionLevelText">0%</span>
+        </div>
+        <canvas id="motionPreviewCanvas" width="160" height="120"></canvas>
+      </div>
+      <video id="webcamVideo" autoplay playsinline muted class="sr-only"></video>
+
+      <div class="hud-bottom-left telemetry">
+        <div><span>风场粒子</span><strong>1,100</strong></div>
+        <div><span>瞬时风速</span><strong id="windSpeedReadout">2.4 m/s</strong></div>
+        <div><span>力学形态</span><strong id="windModeReadout">自由气流</strong></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 策展理念与考核说明弹窗 -->
+  <div class="modal-backdrop hidden" id="aboutModal">
+    <div class="about-dialog glass-panel">
+      <button class="close-btn" id="closeAboutBtn" aria-label="关闭">✕</button>
+      <span class="modal-eyebrow">CURATORIAL STATEMENT · 策展手记</span>
+      <h2>《情绪气象局》创作理念</h2>
+      <p>
+        人类常常用天气来形容情绪——“心里下了一场暴雨”、“乌云散去”、“豁然开朗”。本作品以线上数字艺术博物馆的形式，构建了一套「气象学 × 情绪心理学」的感官映射体系，通过 <strong>1个进入页与4个交互展区</strong>，引导观众从内省、敬畏、疗愈走向自由释放。
+      </p>
+      <div class="about-features">
+        <div>
+          <h4>01 视觉动画</h4>
+          <p>纯 Canvas 编写的 3D 全息气象球、多层景深暴雨、丝绸极光湖面倒影，以及 1100+ 粒子三态风场。</p>
+        </div>
+        <div>
+          <h4>02 音画互动</h4>
+          <p>原生 Web Audio API 实时合成雨声、雷鸣、风铃与和弦，支持麦克风及本地音乐驱动地磁频谱星盘。</p>
+        </div>
+        <div>
+          <h4>03 交互小游戏</h4>
+          <p>《捕风拾晴》包含 25 秒紧凑节奏、晴日丁达尔光束反馈、澄澈度曲线及高清《情绪气象明信片》导出。</p>
+        </div>
+        <div>
+          <h4>04 体感交互</h4>
+          <p>《风语体感》调用浏览器摄像头进行实时动作网格追踪，挥手化作真实风场并触发高空风铃共鸣。</p>
+        </div>
+      </div>
+
+      <div class="passport-section">
+        <div class="passport-head">
+          <span>今日漫游气象印记 · EXHIBITION PASSPORT</span>
+          <strong id="passportProgressText">已点亮 0 / 4 展厅</strong>
+        </div>
+        <div class="passport-stamps" id="passportStamps">
+          <div class="stamp-chip" data-stamp="rain"><i>🌧</i><span>01 沉思雨幕</span></div>
+          <div class="stamp-chip" data-stamp="aurora"><i>🌌</i><span>02 极光频谱</span></div>
+          <div class="stamp-chip" data-stamp="game"><i>☀</i><span>03 捕风拾晴</span></div>
+          <div class="stamp-chip" data-stamp="wind"><i>🍃</i><span>04 风语体感</span></div>
+        </div>
+        <div class="shortcut-bar">
+          快捷键：<code>0-4</code> 切换展厅 · <code>H</code> 纯净模式 · <code>M</code> 静音 · <code>Esc</code> 关闭弹窗
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模块脚本（支持直接 file:// 双击打开） -->
+  <script>
+/* === js\audioEngine.js === */
+/**
+ * 情绪气象局 · 原生 Web Audio 视听合成引擎
+ * 零外部音频文件依赖，所有雨声、风声、雷鸣、极光和弦与交互音效均由代码实时合成
+ */
+(function (global) {
+  'use strict';
+
+  // 空灵五声 / Lydian 音阶频率表 (Hz)
+  const PENTATONIC_SCALE = [
+    261.63, 293.66, 329.63, 392.0, 440.0,
+    523.25, 587.33, 659.25, 783.99, 880.0, 1046.5
+  ];
+
+  const AURORA_SCALE = [
+    196.0, 220.0, 246.94, 293.66, 329.63,
+    369.99, 392.0, 440.0, 493.88, 587.33, 659.25, 739.99
+  ];
+
+  class MuseumAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.analyser = null;
+      this.freqData = null;
+
+      this.enabled = false;
+      this.currentScene = 'lobby';
+
+      // 环境音节点引用
+      this.noiseBuffer = null;
+      this.rainGain = null;
+      this.rainFilter = null;
+      this.windGain = null;
+      this.windFilter = null;
+      this.padGain = null;
+      this.padOsc1 = null;
+      this.padOsc2 = null;
+
+      // 麦克风收音节点
+      this.micStream = null;
+      this.micSource = null;
+      this.micAnalyser = null;
+      this.micFreqData = null;
+      this.micActive = false;
+
+      // 本地音乐驱动节点
+      this.customSource = null;
+      this.customGain = null;
+      this.customPlaying = false;
+      this.customTrackName = '';
+    }
+
+    /** 初始化音频上下文（需由用户交互触发） */
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.0;
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 256;
+      this.analyser.smoothingTimeConstant = 0.82;
+      this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+      this.masterGain.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+
+      this._createNoiseBuffer();
+      this._setupAmbientLayers();
+    }
+
+    /** 生成 3 秒循环粉红/白混合噪声缓冲，用于雨声与风声 */
+    _createNoiseBuffer() {
+      const length = this.ctx.sampleRate * 3;
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+        b6 = white * 0.115926;
+      }
+      this.noiseBuffer = buffer;
+    }
+
+    /** 创建常驻环境音层（雨声、风声、大气低频 Pad），通过增益平滑交叉淡入淡出 */
+    _setupAmbientLayers() {
+      // 1. 雨声层
+      const rainSrc = this.ctx.createBufferSource();
+      rainSrc.buffer = this.noiseBuffer;
+      rainSrc.loop = true;
+
+      this.rainFilter = this.ctx.createBiquadFilter();
+      this.rainFilter.type = 'bandpass';
+      this.rainFilter.frequency.value = 1100;
+      this.rainFilter.Q.value = 0.65;
+
+      this.rainGain = this.ctx.createGain();
+      this.rainGain.gain.value = 0.0;
+
+      rainSrc.connect(this.rainFilter);
+      this.rainFilter.connect(this.rainGain);
+      this.rainGain.connect(this.masterGain);
+      rainSrc.start();
+
+      // 2. 风声层
+      const windSrc = this.ctx.createBufferSource();
+      windSrc.buffer = this.noiseBuffer;
+      windSrc.loop = true;
+
+      this.windFilter = this.ctx.createBiquadFilter();
+      this.windFilter.type = 'bandpass';
+      this.windFilter.frequency.value = 320;
+      this.windFilter.Q.value = 3.2;
+
+      this.windGain = this.ctx.createGain();
+      this.windGain.gain.value = 0.0;
+
+      windSrc.connect(this.windFilter);
+      this.windFilter.connect(this.windGain);
+      this.windGain.connect(this.masterGain);
+      windSrc.start();
+
+      // 3. 温暖大气 Pad 层（大厅与极光厅）
+      this.padOsc1 = this.ctx.createOscillator();
+      this.padOsc2 = this.ctx.createOscillator();
+      this.padOsc1.type = 'sine';
+      this.padOsc2.type = 'triangle';
+      this.padOsc1.frequency.value = 110.0; // A2
+      this.padOsc2.frequency.value = 164.81; // E3
+
+      const padFilter = this.ctx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.value = 380;
+
+      this.padGain = this.ctx.createGain();
+      this.padGain.gain.value = 0.0;
+
+      this.padOsc1.connect(padFilter);
+      this.padOsc2.connect(padFilter);
+      padFilter.connect(this.padGain);
+      this.padGain.connect(this.masterGain);
+
+      this.padOsc1.start();
+      this.padOsc2.start();
+    }
+
+    /** 开启/关闭总音频 */
+    setEnabled(flag) {
+      this.init();
+      this.enabled = !!flag;
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(this.enabled ? 0.72 : 0.0, now, 0.25);
+      if (this.enabled) {
+        this.setScene(this.currentScene);
+      }
+      return this.enabled;
+    }
+
+    toggle() {
+      return this.setEnabled(!this.enabled);
+    }
+
+    /** 根据当前展厅平滑切换氛围音 */
+    setScene(scene) {
+      this.currentScene = scene;
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      let rainVol = 0;
+      let windVol = 0;
+      let padVol = 0;
+
+      if (scene === 'lobby') {
+        padVol = 0.14;
+        windVol = 0.08;
+        this.padOsc1.frequency.setTargetAtTime(110.0, now, 0.5);
+        this.padOsc2.frequency.setTargetAtTime(164.81, now, 0.5);
+      } else if (scene === 'rain') {
+        rainVol = 0.48;
+        padVol = 0.06;
+        this.padOsc1.frequency.setTargetAtTime(98.0, now, 0.5);
+        this.padOsc2.frequency.setTargetAtTime(146.83, now, 0.5);
+      } else if (scene === 'aurora') {
+        padVol = 0.18;
+        windVol = 0.04;
+        this.padOsc1.frequency.setTargetAtTime(130.81, now, 0.5);
+        this.padOsc2.frequency.setTargetAtTime(196.0, now, 0.5);
+      } else if (scene === 'game') {
+        windVol = 0.12;
+        padVol = 0.08;
+      } else if (scene === 'wind') {
+        windVol = 0.28;
+        padVol = 0.05;
+      }
+
+      this.rainGain.gain.setTargetAtTime(rainVol, now, 0.45);
+      this.windGain.gain.setTargetAtTime(windVol, now, 0.45);
+      this.padGain.gain.setTargetAtTime(padVol, now, 0.55);
+    }
+
+    /** 实时调整雨声强度 (0.15 ~ 1.0) */
+    setRainIntensity(norm) {
+      if (!this.ctx || this.currentScene !== 'rain') return;
+      const now = this.ctx.currentTime;
+      this.rainGain.gain.setTargetAtTime(0.18 + norm * 0.55, now, 0.18);
+      this.rainFilter.frequency.setTargetAtTime(700 + norm * 1400, now, 0.18);
+    }
+
+    /** 实时调整风声速度 (0 ~ 1) */
+    setWindSpeed(norm) {
+      if (!this.ctx || this.currentScene !== 'wind') return;
+      const clamped = Math.max(0, Math.min(1, norm));
+      const now = this.ctx.currentTime;
+      this.windGain.gain.setTargetAtTime(0.16 + clamped * 0.55, now, 0.15);
+      this.windFilter.frequency.setTargetAtTime(220 + clamped * 760, now, 0.15);
+    }
+
+    /** 触发远雷低频轰鸣 */
+    playThunder() {
+      if (!this.ctx || !this.enabled) return;
+      const now = this.ctx.currentTime;
+
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(240, now);
+      filter.frequency.exponentialRampToValueAtTime(55, now + 2.2);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.95, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.6);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+
+      src.start(now);
+      src.stop(now + 2.7);
+    }
+
+    /** 雨滴落入积水的清脆五声音阶 */
+    playRainChime(normX) {
+      if (!this.ctx || !this.enabled) return;
+      const now = this.ctx.currentTime;
+      const idx = Math.floor(Math.max(0, Math.min(0.999, normX)) * PENTATONIC_SCALE.length);
+      const freq = PENTATONIC_SCALE[idx];
+
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      const overtone = this.ctx.createOscillator();
+      overtone.type = 'triangle';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      const overGain = this.ctx.createGain();
+      overGain.gain.setValueAtTime(0.03, now);
+      overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + 1.4);
+      overtone.stop(now + 0.6);
+    }
+
+    /** 极光厅：拨动天体竖琴，返回音高频率 */
+    playAuroraNote(normX, normY) {
+      const idx = Math.floor(Math.max(0, Math.min(0.999, normX)) * AURORA_SCALE.length);
+      const freq = AURORA_SCALE[idx];
+      if (!this.ctx || !this.enabled) return Math.round(freq);
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      osc.type = 'sine';
+      osc2.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.5, now); // 五度泛音
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(600 + (1 - normY) * 2200, now);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+      const g2 = this.ctx.createGain();
+      g2.gain.value = 0.28;
+
+      osc.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + 2.3);
+      osc2.stop(now + 2.3);
+
+      return Math.round(freq);
+    }
+
+    /** 风语厅：强风掠过时触发清脆高空风铃泛音 */
+    playWindChime(intensity) {
+      if (!this.ctx || !this.enabled) return;
+      const now = this.ctx.currentTime;
+      const notes = [783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+      const baseFreq = notes[Math.floor(Math.random() * notes.length)];
+      const vol = 0.055 + Math.min(0.08, (intensity || 0.5) * 0.07);
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      osc1.type = 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(baseFreq, now);
+      osc2.frequency.setValueAtTime(baseFreq * 2.756, now); // 金属风铃非整数泛音质感
+
+      const g1 = this.ctx.createGain();
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g1.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(vol * 0.32, now + 0.01);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+
+      osc1.connect(g1);
+      osc2.connect(g2);
+      g1.connect(this.masterGain);
+      g2.connect(this.masterGain);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 1.9);
+      osc2.stop(now + 0.9);
+    }
+
+    /** 游戏厅音效：拾取晴光 / 露珠 / 碰撞雷暴 */
+    playGameSound(type, combo) {
+      if (!this.ctx || !this.enabled) return;
+      const now = this.ctx.currentTime;
+
+      if (type === 'sun') {
+        const idx = Math.min(PENTATONIC_SCALE.length - 1, (combo || 0) % PENTATONIC_SCALE.length);
+        const freq = PENTATONIC_SCALE[idx];
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.12);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } else if (type === 'dew') {
+        // 梦幻三连音琶音
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + i * 0.055);
+          g.gain.linearRampToValueAtTime(0.14, now + i * 0.055 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.45);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.48);
+        });
+      } else if (type === 'storm') {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.32);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 320;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+    }
+
+    /** 导入并循环播放本地音乐文件，驱动极光频谱 */
+    async playLocalAudioFile(file) {
+      this.init();
+      if (this.ctx.state === 'suspended') {
+        await this.ctx.resume();
+      }
+      this.stopLocalAudio();
+
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await this.ctx.decodeAudioData(arrayBuf);
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.loop = true;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.75, this.ctx.currentTime + 0.4);
+
+        src.connect(gain);
+        gain.connect(this.masterGain);
+        src.start();
+
+        this.customSource = src;
+        this.customGain = gain;
+        this.customPlaying = true;
+        this.customTrackName = file.name.replace(/\.[^.]+$/, '');
+
+        // 确保总开关开启且压低极光底噪 Pad 以突出音乐
+        if (!this.enabled) this.setEnabled(true);
+        if (this.padGain) {
+          this.padGain.gain.setTargetAtTime(0.02, this.ctx.currentTime, 0.3);
+        }
+        return this.customTrackName;
+      } catch (err) {
+        console.warn('本地音频解码失败:', err);
+        this.customPlaying = false;
+        return null;
+      }
+    }
+
+    stopLocalAudio() {
+      if (this.customSource) {
+        try { this.customSource.stop(); } catch (e) {}
+        try { this.customSource.disconnect(); } catch (e) {}
+        this.customSource = null;
+      }
+      if (this.customGain) {
+        try { this.customGain.disconnect(); } catch (e) {}
+        this.customGain = null;
+      }
+      this.customPlaying = false;
+      this.customTrackName = '';
+      if (this.ctx && this.currentScene === 'aurora' && this.padGain) {
+        this.padGain.gain.setTargetAtTime(0.18, this.ctx.currentTime, 0.4);
+      }
+    }
+
+    /** 切换麦克风实时收音（用于二号厅极光声波驱动） */
+    async toggleMic() {
+      this.init();
+      if (this.micActive) {
+        this.stopMic();
+        return false;
+      }
+      try {
+        this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        this.micSource = this.ctx.createMediaStreamSource(this.micStream);
+        this.micAnalyser = this.ctx.createAnalyser();
+        this.micAnalyser.fftSize = 256;
+        this.micAnalyser.smoothingTimeConstant = 0.78;
+        this.micFreqData = new Uint8Array(this.micAnalyser.frequencyBinCount);
+        this.micSource.connect(this.micAnalyser);
+        this.micActive = true;
+        return true;
+      } catch (err) {
+        console.warn('麦克风权限未开启或不可用:', err);
+        this.micActive = false;
+        return false;
+      }
+    }
+
+    stopMic() {
+      if (this.micStream) {
+        this.micStream.getTracks().forEach((t) => t.stop());
+        this.micStream = null;
+      }
+      if (this.micSource) {
+        try { this.micSource.disconnect(); } catch (e) {}
+        this.micSource = null;
+      }
+      this.micActive = false;
+    }
+
+    /** 获取当前用于视觉驱动的频谱数组 (优先使用麦克风，否则使用合成器主输出) */
+    getSpectrum(preferMic) {
+      if (preferMic && this.micActive && this.micAnalyser) {
+        this.micAnalyser.getByteFrequencyData(this.micFreqData);
+        return this.micFreqData;
+      }
+      if (this.analyser && this.enabled) {
+        this.analyser.getByteFrequencyData(this.freqData);
+        return this.freqData;
+      }
+      return null;
+    }
+
+    /** 获取归一化实时音量 0..1 */
+    getEnergy(preferMic) {
+      const data = this.getSpectrum(preferMic);
+      if (!data) return 0;
+      let sum = 0;
+      const len = Math.min(48, data.length);
+      for (let i = 0; i < len; i++) sum += data[i];
+      return Math.min(1, sum / (len * 180));
+    }
+  }
+
+  global.MuseumAudio = new MuseumAudioEngine();
+})(window);
+
+
+/* === js\exhibits\lobby.js === */
+/**
+ * 进入页 · 情绪气象局入口大厅
+ * 升级版：纯 Canvas 3D 全息情绪气象球（斐波那契球面经纬点阵 + 3D 气压轨道环 + 鼠标立体倾转）
+ *         + 大气等压线 + 悬停展厅卡片平滑联动情绪色谱 + 点击 3D 脉动冲击波
+ */
+(function (global) {
+  'use strict';
+
+  class LobbyExhibit {
+    constructor() {
+      this.canvas = document.getElementById('lobbyCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.running = false;
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.time = 0;
+
+      this.particles = [];
+      this.spherePoints = [];
+      this.ripples = [];
+      this.mouse = { x: -999, y: -999, nx: 0, ny: 0, active: false };
+      this.rotX = 0.25;
+      this.rotY = 0;
+      this.pulse = 0; // 点击触发 3D 球体能量脉动
+
+      // 悬停卡片联动的大气情绪色谱平滑插值
+      this.moodThemes = {
+        default: { glow: [16, 29, 53], ring: [108, 229, 232], accent: [245, 201, 123], label: '悬停下方展区卡片，预览对应情绪气象色谱' },
+        rain:    { glow: [14, 36, 68], ring: [125, 211, 252], accent: [108, 229, 232], label: 'HALL 01 · 沉思雨幕：深海幽蓝与低气压雨夜' },
+        aurora:  { glow: [10, 50, 54], ring: [74, 222, 128],  accent: [167, 139, 250], label: 'HALL 02 · 极光频谱：极地翡翠与高能太阳风' },
+        game:    { glow: [60, 42, 22], ring: [245, 201, 123], accent: [253, 230, 138], label: 'HALL 03 · 捕风拾晴：破晓金霞与暖阳放晴' },
+        wind:    { glow: [52, 24, 48], ring: [244, 114, 182], accent: [196, 181, 253], label: 'HALL 04 · 风语体感：晚霞轻岚与自由气流' }
+      };
+      this.targetMood = this.moodThemes.default;
+      this.curGlow = [16, 29, 53];
+      this.curRing = [108, 229, 232];
+      this.curAccent = [245, 201, 123];
+
+      this._initSphere();
+      this._bindEvents();
+    }
+
+    /** 斐波那契球面均匀生成 340 个 3D 气象经纬点 */
+    _initSphere() {
+      this.spherePoints = [];
+      const count = 340;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        this.spherePoints.push({
+          x: Math.cos(theta) * r,
+          y,
+          z: Math.sin(theta) * r,
+          phase: Math.random() * Math.PI * 2,
+          isHighlight: i % 7 === 0
+        });
+      }
+    }
+
+    _bindEvents() {
+      window.addEventListener('mousemove', (e) => {
+        if (!this.running) return;
+        this.mouse.x = e.clientX;
+        this.mouse.y = e.clientY;
+        this.mouse.nx = (e.clientX / Math.max(1, this.width) - 0.5) * 2;
+        this.mouse.ny = (e.clientY / Math.max(1, this.height) - 0.5) * 2;
+        this.mouse.active = true;
+      });
+
+      const hintEl = document.getElementById('lobbyMoodHint');
+      document.querySelectorAll('.exhibit-card[data-mood]').forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+          const key = card.dataset.mood;
+          if (this.moodThemes[key]) {
+            this.targetMood = this.moodThemes[key];
+            this.pulse = Math.max(this.pulse, 0.38);
+            if (hintEl) hintEl.textContent = this.targetMood.label;
+          }
+        });
+        card.addEventListener('mouseleave', () => {
+          this.targetMood = this.moodThemes.default;
+          if (hintEl) hintEl.textContent = this.targetMood.label;
+        });
+      });
+
+      this.canvas.addEventListener('click', (e) => {
+        if (!this.running) return;
+        this.pulse = 1.0;
+        this.ripples.push({
+          x: e.clientX,
+          y: e.clientY,
+          r: 8,
+          maxR: 280,
+          alpha: 0.58
+        });
+        if (global.MuseumAudio && global.MuseumAudio.enabled) {
+          global.MuseumAudio.playRainChime(e.clientX / Math.max(1, this.width));
+        }
+      });
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (this.particles.length === 0) {
+        this._initParticles();
+      }
+    }
+
+    _initParticles() {
+      const count = 130;
+      const palette = ['#6ce5e8', '#a78bfa', '#f5c97b', '#93c5fd'];
+      this.particles = [];
+      for (let i = 0; i < count; i++) {
+        this.particles.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          vx: 0,
+          vy: 0,
+          size: 0.9 + Math.random() * 1.8,
+          alpha: 0.2 + Math.random() * 0.55,
+          color: palette[i % palette.length],
+          speed: 0.35 + Math.random() * 0.7
+        });
+      }
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.resize();
+      const loop = () => {
+        if (!this.running) return;
+        this._update();
+        this._draw();
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    _update() {
+      this.time += 0.008;
+      this.pulse *= 0.94;
+
+      // 平滑过渡当前背景情绪主色
+      for (let i = 0; i < 3; i++) {
+        this.curGlow[i] += (this.targetMood.glow[i] - this.curGlow[i]) * 0.055;
+        this.curRing[i] += (this.targetMood.ring[i] - this.curRing[i]) * 0.055;
+        this.curAccent[i] += (this.targetMood.accent[i] - this.curAccent[i]) * 0.055;
+      }
+
+      // 3D 气象球平滑自转 + 响应鼠标俯仰倾转
+      this.rotY += 0.0055 + this.pulse * 0.015;
+      const targetRotX = 0.26 + (this.mouse.active ? this.mouse.ny * 0.38 : Math.sin(this.time * 0.5) * 0.12);
+      this.rotX += (targetRotX - this.rotX) * 0.04;
+
+      for (const p of this.particles) {
+        const angle =
+          Math.sin(p.x * 0.0025 + this.time) * 1.4 +
+          Math.cos(p.y * 0.003 - this.time * 0.8) * 1.4;
+
+        p.vx += Math.cos(angle) * 0.075 * p.speed;
+        p.vy += Math.sin(angle) * 0.075 * p.speed;
+
+        if (this.mouse.active) {
+          const dx = this.mouse.x - p.x;
+          const dy = this.mouse.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 160 && dist > 1) {
+            const force = (1 - dist / 160) * 0.35;
+            p.vx += (-dy / dist) * force;
+            p.vy += (dx / dist) * force;
+          }
+        }
+
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -10) p.x = this.width + 10;
+        if (p.x > this.width + 10) p.x = -10;
+        if (p.y < -10) p.y = this.height + 10;
+        if (p.y > this.height + 10) p.y = -10;
+      }
+
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.r += 3.4;
+        rp.alpha *= 0.962;
+        if (rp.r >= rp.maxR || rp.alpha < 0.01) {
+          this.ripples.splice(i, 1);
+        }
+      }
+    }
+
+    _project3D(x, y, z, cx, cy, radius) {
+      // 绕 Y 轴旋转
+      const cosY = Math.cos(this.rotY);
+      const sinY = Math.sin(this.rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      // 绕 X 轴旋转
+      const cosX = Math.cos(this.rotX);
+      const sinX = Math.sin(this.rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 560;
+      const scale = fov / (fov - z2 * radius);
+      return {
+        sx: cx + x1 * radius * scale,
+        sy: cy + y2 * radius * scale,
+        z: z2,
+        scale
+      };
+    }
+
+    _draw3DAtmosphereSphere(ctx, cx, cy, radius, rr, rg, rb, ar, ag, ab) {
+      // 1. 球心全息大气内辉光
+      const coreGlow = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.45);
+      coreGlow.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, 0.18)`);
+      coreGlow.addColorStop(0.55, `rgba(${ar}, ${ag}, ${ab}, 0.05)`);
+      coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. 三条倾角不同的 3D 气压监测轨道环
+      const orbits = [
+        { tilt: 0.35, spin: this.time * 0.55, rMul: 1.24, col: `rgba(${rr}, ${rg}, ${rb}, 0.24)` },
+        { tilt: -0.58, spin: -this.time * 0.42, rMul: 1.38, col: `rgba(${ar}, ${ag}, ${ab}, 0.18)` },
+        { tilt: 1.05, spin: this.time * 0.28, rMul: 1.12, col: 'rgba(255, 255, 255, 0.11)' }
+      ];
+
+      ctx.save();
+      ctx.lineWidth = 1;
+      for (const orb of orbits) {
+        ctx.strokeStyle = orb.col;
+        ctx.beginPath();
+        const steps = 72;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2 + orb.spin;
+          const ox = Math.cos(a) * orb.rMul;
+          const oz = Math.sin(a) * orb.rMul;
+          const oy = Math.sin(a) * Math.sin(orb.tilt) * orb.rMul * 0.65;
+          const p = this._project3D(ox, oy, oz, cx, cy, radius);
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. 投影并按景深绘制 340 个 3D 球面星云粒子
+      const projected = [];
+      for (const sp of this.spherePoints) {
+        const wave = 1 + Math.sin(this.time * 2.2 + sp.phase) * 0.035 + this.pulse * 0.08;
+        const p = this._project3D(sp.x * wave, sp.y * wave, sp.z * wave, cx, cy, radius);
+        p.isHighlight = sp.isHighlight;
+        projected.push(p);
+      }
+      projected.sort((a, b) => a.z - b.z);
+
+      for (const p of projected) {
+        const depth = (p.z + 1.1) / 2.2; // 0(背面) ~ 1(正面)
+        const alpha = Math.max(0.08, Math.min(0.95, depth * 0.92));
+        const dotR = (p.isHighlight ? 2.1 : 1.25) * p.scale;
+
+        ctx.fillStyle = p.isHighlight
+          ? `rgba(${ar}, ${ag}, ${ab}, ${alpha.toFixed(3)})`
+          : `rgba(${rr}, ${rg}, ${rb}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    _draw() {
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+
+      const gr = Math.round(this.curGlow[0]);
+      const gg = Math.round(this.curGlow[1]);
+      const gb = Math.round(this.curGlow[2]);
+      const rr = Math.round(this.curRing[0]);
+      const rg = Math.round(this.curRing[1]);
+      const rb = Math.round(this.curRing[2]);
+      const ar = Math.round(this.curAccent[0]);
+      const ag = Math.round(this.curAccent[1]);
+      const ab = Math.round(this.curAccent[2]);
+
+      const bg = ctx.createRadialGradient(w * 0.72, h * 0.3, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+      bg.addColorStop(0, `rgb(${gr}, ${gg}, ${gb})`);
+      bg.addColorStop(0.54, '#090e1a');
+      bg.addColorStop(1, '#05070d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const centerX = w * 0.74 + Math.sin(this.time * 0.6) * 14;
+      const centerY = h * 0.36 + Math.cos(this.time * 0.5) * 10;
+      const sphereR = Math.min(w, h) * (w < 900 ? 0.16 : 0.21);
+
+      // 背景大气等压线
+      ctx.save();
+      ctx.strokeStyle = `rgba(${rr}, ${rg}, ${rb}, 0.055)`;
+      ctx.lineWidth = 1;
+      for (let ring = 2; ring <= 7; ring++) {
+        ctx.beginPath();
+        const baseR = sphereR * 0.72 + ring * 48;
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.12) {
+          const wobble = Math.sin(a * 3 + this.time + ring * 0.6) * 14 + Math.cos(a * 2 - this.time) * 10;
+          const r = baseR + wobble;
+          const x = centerX + Math.cos(a) * r * 1.2;
+          const y = centerY + Math.sin(a) * r * 0.84;
+          if (a === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 核心视觉焦点：3D 全息情绪气象球
+      this._draw3DAtmosphereSphere(ctx, centerX, centerY, sphereR, rr, rg, rb, ar, ag, ab);
+
+      // 鼠标柔和星云微光
+      if (this.mouse.active) {
+        const mg = ctx.createRadialGradient(this.mouse.x, this.mouse.y, 4, this.mouse.x, this.mouse.y, 130);
+        mg.addColorStop(0, `rgba(${rr}, ${rg}, ${rb}, 0.08)`);
+        mg.addColorStop(1, `rgba(${rr}, ${rg}, ${rb}, 0)`);
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(this.mouse.x, this.mouse.y, 130, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 外围漂浮星云粒子与柔和连线
+      for (let i = 0; i < this.particles.length; i++) {
+        const a = this.particles[i];
+        for (let j = i + 1; j < this.particles.length; j++) {
+          const b = this.particles[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 7200) {
+            const alpha = (1 - d2 / 7200) * 0.11;
+            ctx.strokeStyle = `rgba(${rr}, ${rg}, ${rb}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (const p of this.particles) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 气压涟漪
+      for (const rp of this.ripples) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${rr}, ${rg}, ${rb}, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  global.LobbyExhibit = new LobbyExhibit();
+})(window);
+
+
+/* === js\exhibits\rainExhibit.js === */
+/**
+ * 一号厅 · 沉思雨幕 (Melancholy Rain)
+ * 升级版：多层景深暴雨 + 鼠标静谧避雨环（雨滴弹开水花） + 窗面缓流雨珠 + 分形闪电 + 实时声波频谱
+ */
+(function (global) {
+  'use strict';
+
+  const POETIC_WORDS = [
+    '听雨', '释怀', '低气压', '微凉', '静默',
+    '慢下来', '沉淀', '深呼吸', '安放', '向晚'
+  ];
+
+  class RainExhibit {
+    constructor() {
+      this.canvas = document.getElementById('rainCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.running = false;
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.time = 0;
+
+      // 气象参数
+      this.intensity = 0.65;
+      this.windAngle = 12; // -35 ~ 35 deg
+      this.mist = 0.5;
+
+      this.drops = [];
+      this.glassDrops = []; // 前景窗面缓流雨珠
+      this.splashes = [];   // 飞溅水花微粒
+      this.ripples = [];
+      this.poetryWords = []; // 涟漪处缓缓浮现的诗意短词
+      this.bolts = [];
+      this.flashAlpha = 0;
+      this.cloudGlow = 0;
+      this.lastChimeTime = 0;
+      this.lastWordTime = 0;
+      this.autoPiano = false;
+      this.autoPianoTimer = 0;
+      this.poetryEnabled = true;
+      this.skyline = [];
+
+      // 鼠标无形微风扰动（替代生硬雨伞）
+      this.breeze = { x: -999, y: -999, vx: 0, vy: 0, active: false };
+
+      this._bindUI();
+    }
+
+    _bindUI() {
+      const intensityEl = document.getElementById('rainIntensity');
+      const windEl = document.getElementById('rainWind');
+      const mistEl = document.getElementById('rainMist');
+      const thunderBtn = document.getElementById('triggerThunderBtn');
+      const chimeBtn = document.getElementById('rainDropChimeBtn');
+      const autoPianoBtn = document.getElementById('rainAutoPianoBtn');
+      const poetryBtn = document.getElementById('rainPoetryBtn');
+
+      if (autoPianoBtn) {
+        autoPianoBtn.addEventListener('click', () => {
+          this.autoPiano = !this.autoPiano;
+          autoPianoBtn.classList.toggle('active', this.autoPiano);
+          autoPianoBtn.textContent = this.autoPiano ? '🎹 雨夜音阶: 开' : '🎹 雨夜音阶: 关';
+          if (this.autoPiano && global.MuseumAudio && !global.MuseumAudio.enabled && global.enableMuseumAudioUI) {
+            global.enableMuseumAudioUI();
+          }
+        });
+      }
+
+      if (poetryBtn) {
+        poetryBtn.addEventListener('click', () => {
+          this.poetryEnabled = !this.poetryEnabled;
+          poetryBtn.classList.toggle('active', this.poetryEnabled);
+          poetryBtn.textContent = this.poetryEnabled ? '✨ 诗意雨词: 开' : '✨ 诗意雨词: 关';
+        });
+      }
+
+      intensityEl.addEventListener('input', () => {
+        const val = Number(intensityEl.value);
+        this.intensity = val / 100;
+        document.getElementById('rainIntensityVal').textContent = `${val}%`;
+        document.getElementById('rainRate').textContent = `${(12 + this.intensity * 62).toFixed(1)} mm/h`;
+        document.getElementById('rainPressure').textContent = `${(1012 - this.intensity * 26).toFixed(1)} hPa`;
+        if (global.MuseumAudio) global.MuseumAudio.setRainIntensity(this.intensity);
+      });
+
+      windEl.addEventListener('input', () => {
+        this.windAngle = Number(windEl.value);
+        document.getElementById('rainWindVal').textContent = `${this.windAngle}°`;
+      });
+
+      mistEl.addEventListener('input', () => {
+        const val = Number(mistEl.value);
+        this.mist = val / 100;
+        document.getElementById('rainMistVal').textContent = `${val}%`;
+      });
+
+      thunderBtn.addEventListener('click', () => {
+        this.triggerLightning(this.width * (0.25 + Math.random() * 0.5));
+      });
+
+      chimeBtn.addEventListener('click', () => {
+        const x = this.width * (0.2 + Math.random() * 0.6);
+        const y = this.height * (0.35 + Math.random() * 0.4);
+        this._spawnInteractiveRipple(x, y, true);
+      });
+
+      let pointerDown = false;
+      this.canvas.addEventListener('pointerdown', (e) => {
+        if (!this.running) return;
+        pointerDown = true;
+        this.breeze.x = e.clientX;
+        this.breeze.y = e.clientY;
+        this.breeze.active = true;
+        this._spawnInteractiveRipple(e.clientX, e.clientY, true);
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (!this.running) return;
+        this.breeze.vx = (e.clientX - this.breeze.x) * 0.35;
+        this.breeze.vy = (e.clientY - this.breeze.y) * 0.35;
+        this.breeze.x = e.clientX;
+        this.breeze.y = e.clientY;
+        this.breeze.active = true;
+
+        if (!pointerDown) return;
+        const now = performance.now();
+        if (now - this.lastChimeTime > 125) {
+          this._spawnInteractiveRipple(e.clientX, e.clientY, true);
+          this.lastChimeTime = now;
+        }
+      });
+
+      this.canvas.addEventListener('pointerleave', () => {
+        this.breeze.active = false;
+      });
+
+      window.addEventListener('pointerup', () => {
+        pointerDown = false;
+      });
+    }
+
+    _spawnInteractiveRipple(x, y, playSound) {
+      this.ripples.push({
+        x,
+        y,
+        r: 4,
+        maxR: 95 + Math.random() * 55,
+        alpha: 0.85,
+        color: '#6ce5e8',
+        lineWidth: 1.8
+      });
+      this._spawnSplash(x, y, 6, '#a5f3fc');
+      const now = performance.now();
+      if (this.poetryEnabled && now - this.lastWordTime > 650 && this.poetryWords.length < 6) {
+        this.lastWordTime = now;
+        this.poetryWords.push({
+          x,
+          y: y - 10,
+          text: POETIC_WORDS[Math.floor(Math.random() * POETIC_WORDS.length)],
+          alpha: 0,
+          life: 1.0
+        });
+      }
+      if (playSound && global.MuseumAudio) {
+        global.MuseumAudio.playRainChime(x / Math.max(1, this.width));
+      }
+    }
+
+    _spawnSplash(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+        const spd = 1.2 + Math.random() * 2.8;
+        this.splashes.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 1.0,
+          size: 1 + Math.random() * 1.4,
+          color: color || '#bae6fd'
+        });
+      }
+    }
+
+    triggerLightning(startX) {
+      const segments = [];
+      let x = startX;
+      let y = 0;
+      const targetY = this.height * (0.55 + Math.random() * 0.24);
+
+      while (y < targetY) {
+        const nextX = x + (Math.random() - 0.5) * 65;
+        const nextY = y + 22 + Math.random() * 34;
+        segments.push({ x1: x, y1: y, x2: nextX, y2: nextY });
+
+        if (Math.random() < 0.32) {
+          segments.push({
+            x1: nextX,
+            y1: nextY,
+            x2: nextX + (Math.random() - 0.5) * 90,
+            y2: nextY + 28 + Math.random() * 48,
+            branch: true
+          });
+        }
+        x = nextX;
+        y = nextY;
+      }
+
+      this.bolts.push({ segments, life: 1.0 });
+      this.flashAlpha = 0.46;
+
+      // 模拟真实雷电二次余闪
+      setTimeout(() => {
+        if (this.running) this.flashAlpha = Math.max(this.flashAlpha, 0.22);
+      }, 95);
+
+      if (global.MuseumAudio) {
+        global.MuseumAudio.playThunder();
+      }
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this._initDrops();
+      this._initGlassDrops();
+      this._initSkyline();
+    }
+
+    _initSkyline() {
+      this.skyline = [];
+      let x = 0;
+      while (x < this.width + 60) {
+        const bw = 28 + Math.random() * 54;
+        const bh = 32 + Math.random() * 92;
+        const windows = [];
+        const cols = Math.max(1, Math.floor((bw - 12) / 11));
+        const rows = Math.max(1, Math.floor((bh - 16) / 14));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (Math.random() < 0.22) {
+              windows.push({
+                ox: 6 + c * 11,
+                oy: 10 + r * 14,
+                warm: Math.random() < 0.65,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+        this.skyline.push({ x, w: bw, h: bh, windows });
+        x += bw - 4;
+      }
+    }
+
+    _initDrops() {
+      this.drops = [];
+      for (let i = 0; i < 440; i++) {
+        this.drops.push(this._createDrop(true));
+      }
+    }
+
+    _initGlassDrops() {
+      this.glassDrops = [];
+      for (let i = 0; i < 22; i++) {
+        this.glassDrops.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height * 0.85,
+          r: 2.2 + Math.random() * 3.4,
+          vy: 0.15 + Math.random() * 0.45,
+          pause: Math.random() * 120
+        });
+      }
+    }
+
+    _createDrop(randomY) {
+      const depth = Math.random();
+      return {
+        x: Math.random() * (this.width + 300) - 150,
+        y: randomY ? Math.random() * this.height : -30 - Math.random() * 120,
+        depth,
+        len: 11 + depth * 26,
+        speed: 7 + depth * 15,
+        alpha: 0.14 + depth * 0.48
+      };
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.resize();
+      if (global.MuseumAudio) {
+        global.MuseumAudio.setRainIntensity(this.intensity);
+      }
+      const loop = () => {
+        if (!this.running) return;
+        this._update();
+        this._draw();
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    _update() {
+      this.time += 0.016;
+      const activeCount = Math.floor(85 + this.intensity * 355);
+      const rad = (this.windAngle * Math.PI) / 180;
+      const windX = Math.tan(rad);
+      const waterLevel = this.height * 0.82;
+
+      for (let i = 0; i < activeCount; i++) {
+        const d = this.drops[i];
+        const spd = d.speed * (0.7 + this.intensity * 0.75);
+        d.y += spd;
+        d.x += spd * windX * 0.55;
+
+        // 鼠标无形微风拨雨：路过的雨丝受轻微气流侧偏，自然不突兀
+        if (this.breeze.active) {
+          const dx = d.x - this.breeze.x;
+          const dy = d.y - this.breeze.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 8100 && d2 > 1) {
+            const f = (1 - d2 / 8100) * 0.9;
+            d.x += (this.breeze.vx * 0.45 + (dx / Math.sqrt(d2)) * 2.2) * f;
+          }
+        }
+
+        if (d.y >= waterLevel + d.depth * (this.height * 0.16)) {
+          if (Math.random() < 0.25 * this.intensity) {
+            this.ripples.push({
+              x: d.x,
+              y: d.y,
+              r: 1.5,
+              maxR: 16 + d.depth * 30,
+              alpha: 0.34 + d.depth * 0.25,
+              color: '#93c5fd',
+              lineWidth: 1,
+              flat: true
+            });
+            if (d.depth > 0.65 && this.splashes.length < 120) {
+              this._spawnSplash(d.x, d.y, 2, '#bae6fd');
+            }
+          }
+          const fresh = this._createDrop(false);
+          d.x = fresh.x;
+          d.y = fresh.y;
+        }
+      }
+
+      this.breeze.vx *= 0.85;
+      this.breeze.vy *= 0.85;
+
+      // 雨夜氛围自动空灵水滴音阶
+      if (this.autoPiano) {
+        this.autoPianoTimer += 0.016;
+        if (this.autoPianoTimer > 1.85) {
+          this.autoPianoTimer = Math.random() * 0.6;
+          const rx = this.width * (0.16 + Math.random() * 0.64);
+          const ry = this.height * (0.28 + Math.random() * 0.44);
+          this._spawnInteractiveRipple(rx, ry, true);
+        }
+      }
+
+      // 偶发远方云层深处闷雷漫射光
+      if (Math.random() < 0.0025 * this.intensity && this.cloudGlow < 0.05) {
+        this.cloudGlow = 0.24;
+      }
+      if (this.cloudGlow > 0) this.cloudGlow = Math.max(0, this.cloudGlow - 0.009);
+
+      // 更新前景窗面缓流雨珠
+      for (const gd of this.glassDrops) {
+        if (gd.pause > 0) {
+          gd.pause--;
+        } else {
+          gd.y += gd.vy * (0.6 + this.intensity);
+          gd.x += Math.sin(gd.y * 0.04) * 0.18;
+          if (Math.random() < 0.01) gd.pause = 20 + Math.random() * 50;
+        }
+        if (gd.y > this.height + 10) {
+          gd.y = -10;
+          gd.x = Math.random() * this.width;
+        }
+      }
+
+      // 更新飞溅水花
+      for (let i = this.splashes.length - 1; i >= 0; i--) {
+        const sp = this.splashes[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.16;
+        sp.life -= 0.045;
+        if (sp.life <= 0) this.splashes.splice(i, 1);
+      }
+
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.r += rp.flat ? 1.15 : 2.1;
+        rp.alpha *= rp.flat ? 0.94 : 0.962;
+        if (rp.r >= rp.maxR || rp.alpha < 0.015) {
+          this.ripples.splice(i, 1);
+        }
+      }
+
+      for (let i = this.poetryWords.length - 1; i >= 0; i--) {
+        const pw = this.poetryWords[i];
+        pw.y -= 0.42;
+        pw.life -= 0.0085;
+        pw.alpha = pw.life > 0.78 ? (1 - pw.life) / 0.22 : pw.life / 0.78;
+        if (pw.life <= 0) this.poetryWords.splice(i, 1);
+      }
+
+      for (let i = this.bolts.length - 1; i >= 0; i--) {
+        this.bolts[i].life -= 0.045;
+        if (this.bolts[i].life <= 0) this.bolts.splice(i, 1);
+      }
+
+      if (this.flashAlpha > 0) {
+        this.flashAlpha = Math.max(0, this.flashAlpha - 0.022);
+      }
+    }
+
+    _draw() {
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+      const waterLevel = h * 0.82;
+      const energy = global.MuseumAudio ? global.MuseumAudio.getEnergy(false) : 0;
+
+      // 暴雨夜空与积水渐变
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#060a14');
+      sky.addColorStop(0.58, '#0c182c');
+      sky.addColorStop(0.82, '#10243d');
+      sky.addColorStop(1, '#050c17');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 远景雨夜城市天际线剪影 + 微暖窗灯 + 闪电轮廓高光
+      ctx.save();
+      for (const b of this.skyline) {
+        const topY = waterLevel - b.h;
+        ctx.fillStyle = 'rgba(5, 10, 20, 0.78)';
+        ctx.fillRect(b.x, topY, b.w, b.h);
+
+        // 闪电劈下时勾勒楼宇顶缘微光
+        if (this.flashAlpha > 0.04) {
+          ctx.fillStyle = `rgba(186, 230, 253, ${(this.flashAlpha * 0.65).toFixed(3)})`;
+          ctx.fillRect(b.x, topY, b.w, 1.5);
+        }
+
+        // 朦胧微暖窗光
+        for (const win of b.windows) {
+          const flicker = 0.22 + 0.14 * Math.sin(this.time * 1.2 + win.phase);
+          ctx.fillStyle = win.warm
+            ? `rgba(245, 201, 123, ${flicker.toFixed(3)})`
+            : `rgba(147, 197, 253, ${(flicker * 0.8).toFixed(3)})`;
+          ctx.fillRect(b.x + win.ox, topY + win.oy, 4, 6);
+        }
+      }
+      ctx.restore();
+
+      // 远景雨夜微光灯火倒影（增强沉思氛围）
+      ctx.save();
+      const lights = [0.18, 0.34, 0.52, 0.67, 0.81];
+      lights.forEach((lx, i) => {
+        const x = w * lx;
+        const glow = ctx.createRadialGradient(x, waterLevel, 4, x, waterLevel + 24, 90);
+        const col = i % 2 === 0 ? '108, 229, 232' : '245, 201, 123';
+        glow.addColorStop(0, `rgba(${col}, 0.14)`);
+        glow.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - 90, waterLevel - 30, 180, 130);
+      });
+      ctx.restore();
+
+      // 动态漂移雾气云层（含远方闷雷漫射光）
+      ctx.save();
+      const mistOpacity = 0.06 + this.mist * 0.14 + energy * 0.08 + this.cloudGlow;
+      for (let i = 0; i < 3; i++) {
+        const cx = ((this.time * (18 + i * 9) + i * 420) % (w + 600)) - 300;
+        const cy = h * (0.16 + i * 0.12);
+        const grad = ctx.createRadialGradient(cx, cy, 30, cx, cy, 320);
+        grad.addColorStop(0, `rgba(110, 155, 210, ${mistOpacity.toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(110, 155, 210, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+
+      // 闪电全屏泛白光影
+      if (this.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(195, 230, 255, ${this.flashAlpha.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 闪电分形路径
+      for (const bolt of this.bolts) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(215, 244, 255, ${bolt.life.toFixed(3)})`;
+        ctx.shadowColor = '#6ce5e8';
+        ctx.shadowBlur = 20;
+        for (const seg of bolt.segments) {
+          ctx.lineWidth = seg.branch ? 1.2 : 2.8;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 多层景深雨滴
+      const activeCount = Math.floor(85 + this.intensity * 355);
+      const rad = (this.windAngle * Math.PI) / 180;
+      const dxFactor = Math.sin(rad);
+      const dyFactor = Math.cos(rad);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < activeCount; i++) {
+        const d = this.drops[i];
+        const alpha = Math.min(0.92, d.alpha + energy * 0.25);
+        ctx.strokeStyle = `rgba(176, 218, 255, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 0.7 + d.depth * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - d.len * dxFactor * 0.7, d.y - d.len * dyFactor);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 飞溅水花微粒
+      for (const sp of this.splashes) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 积水涟漪与交互涟漪
+      for (const rp of this.ripples) {
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = rp.lineWidth;
+        ctx.beginPath();
+        if (rp.flat) {
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.3, 0, 0, Math.PI * 2);
+        } else {
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 涟漪处缓缓浮现并消散的诗意雨词
+      if (this.poetryWords.length > 0) {
+        ctx.save();
+        ctx.font = '400 15px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
+        ctx.textAlign = 'center';
+        for (const pw of this.poetryWords) {
+          ctx.fillStyle = `rgba(210, 240, 252, ${(Math.max(0, pw.alpha) * 0.68).toFixed(3)})`;
+          ctx.fillText(pw.text, pw.x, pw.y);
+        }
+        ctx.restore();
+      }
+
+      // 前景窗面缓流雨珠（细腻半透明高光）
+      ctx.save();
+      for (const gd of this.glassDrops) {
+        const g = ctx.createRadialGradient(gd.x - gd.r * 0.3, gd.y - gd.r * 0.3, 0.5, gd.x, gd.y, gd.r);
+        g.addColorStop(0, 'rgba(235, 248, 255, 0.42)');
+        g.addColorStop(0.7, 'rgba(147, 197, 253, 0.12)');
+        g.addColorStop(1, 'rgba(147, 197, 253, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(gd.x, gd.y, gd.r * 0.85, gd.r * 1.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 底部实时气象声波频谱
+      this._drawAudioWaveform(ctx, w, h);
+    }
+
+    _drawAudioWaveform(ctx, w, h) {
+      const spectrum = global.MuseumAudio ? global.MuseumAudio.getSpectrum(false) : null;
+      const baseY = h - 36;
+      const bars = 48;
+      const totalWidth = Math.min(480, w * 0.42);
+      const startX = w - totalWidth - 36;
+      const step = totalWidth / bars;
+
+      ctx.save();
+      for (let i = 0; i < bars; i++) {
+        let amp = 0.08 + Math.sin(this.time * 3 + i * 0.35) * 0.05;
+        if (spectrum) {
+          amp = Math.max(amp, spectrum[i + 2] / 255);
+        }
+        const barH = 4 + amp * 36;
+        const x = startX + i * step;
+        const grad = ctx.createLinearGradient(x, baseY, x, baseY - barH);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.25)');
+        grad.addColorStop(1, 'rgba(108, 229, 232, 0.92)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, baseY - barH, step * 0.55, barH);
+      }
+      ctx.restore();
+    }
+  }
+
+  global.RainExhibit = new RainExhibit();
+})(window);
+
+
+/* === js\exhibits\auroraExhibit.js === */
+/**
+ * 二号厅 · 极光频谱 (Awe Aurora)
+ * 升级版：多段光谱丝绸极光 + 垂直射线光柱 + 极地冰湖倒影 + 指尖磁场牵引与星尘粒子互动 + 麦克风声波驱动
+ */
+(function (global) {
+  'use strict';
+
+  // 多段真实极光光谱：bottom(高饱和亮脊) -> mid(主体丝绸) -> top(顶层羽化光冠) -> accent(星尘与光柱)
+  const PALETTES = {
+    iceland: {
+      skyTop: '#020612',
+      skyMid: '#071526',
+      skyBot: '#091f2e',
+      layers: [
+        { bottom: 'rgba(74, 222, 128, 0.92)', mid: 'rgba(45, 212, 191, 0.48)', top: 'rgba(139, 92, 246, 0)' },
+        { bottom: 'rgba(52, 211, 153, 0.85)', mid: 'rgba(56, 189, 248, 0.42)', top: 'rgba(167, 139, 250, 0)' },
+        { bottom: 'rgba(108, 229, 232, 0.72)', mid: 'rgba(129, 140, 248, 0.36)', top: 'rgba(192, 132, 252, 0)' }
+      ],
+      accent: ['#6ee7b7', '#6ce5e8', '#c4b5fd']
+    },
+    storm: {
+      skyTop: '#070412',
+      skyMid: '#180c29',
+      skyBot: '#1d1130',
+      layers: [
+        { bottom: 'rgba(251, 113, 133, 0.9)', mid: 'rgba(217, 70, 239, 0.48)', top: 'rgba(99, 102, 241, 0)' },
+        { bottom: 'rgba(244, 114, 182, 0.82)', mid: 'rgba(168, 85, 247, 0.44)', top: 'rgba(56, 189, 248, 0)' },
+        { bottom: 'rgba(192, 132, 252, 0.72)', mid: 'rgba(129, 140, 248, 0.35)', top: 'rgba(244, 63, 94, 0)' }
+      ],
+      accent: ['#fda4af', '#f0abfc', '#a5b4fc']
+    },
+    polar: {
+      skyTop: '#020614',
+      skyMid: '#07142b',
+      skyBot: '#0c213d',
+      layers: [
+        { bottom: 'rgba(108, 229, 232, 0.92)', mid: 'rgba(56, 189, 248, 0.48)', top: 'rgba(129, 140, 248, 0)' },
+        { bottom: 'rgba(125, 211, 252, 0.82)', mid: 'rgba(167, 139, 250, 0.4)', top: 'rgba(245, 201, 123, 0)' },
+        { bottom: 'rgba(196, 181, 253, 0.7)', mid: 'rgba(96, 165, 250, 0.32)', top: 'rgba(56, 189, 248, 0)' }
+      ],
+      accent: ['#6ce5e8', '#93c5fd', '#fde68a']
+    }
+  };
+
+  class AuroraExhibit {
+    constructor() {
+      this.canvas = document.getElementById('auroraCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.running = false;
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.time = 0;
+
+      this.paletteKey = 'iceland';
+      this.speed = 1.0;
+      this.autoPlay = false;
+      this.autoTimer = 0;
+      this.micMode = false;
+      this.localMusicActive = false;
+
+      this.stars = [];
+      this.constellations = [];
+      this.meteors = [];
+      this.stardust = []; // 指尖划动洒下的发光星尘
+      this.pillars = [];  // 点击激发的垂直极光光柱
+      this.pulses = [];   // 音符微光圆环
+      this.lastNoteTime = 0;
+      this.prevEnergy = 0;
+
+      // 指尖磁场交互状态
+      this.pointer = { x: -999, y: -999, active: false, down: false, energy: 0 };
+
+      this._bindUI();
+    }
+
+    _bindUI() {
+      const paletteWrap = document.getElementById('auroraPalettes');
+      paletteWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        paletteWrap.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.paletteKey = btn.dataset.palette;
+      });
+
+      const speedEl = document.getElementById('auroraSpeed');
+      speedEl.addEventListener('input', () => {
+        this.speed = Number(speedEl.value) / 10;
+        document.getElementById('auroraSpeedVal').textContent = `${this.speed.toFixed(1)}x`;
+      });
+
+      const autoBtn = document.getElementById('auroraAutoBtn');
+      autoBtn.addEventListener('click', () => {
+        this.autoPlay = !this.autoPlay;
+        autoBtn.classList.toggle('active', this.autoPlay);
+        autoBtn.textContent = this.autoPlay ? '⏸ 暂停自动冥想演奏' : '🎵 开启自动冥想演奏';
+        if (this.autoPlay && global.MuseumAudio && !global.MuseumAudio.enabled) {
+          global.enableMuseumAudioUI && global.enableMuseumAudioUI();
+        }
+      });
+
+      const micBtn = document.getElementById('auroraMicBtn');
+      micBtn.addEventListener('click', async () => {
+        if (!global.MuseumAudio) return;
+        const active = await global.MuseumAudio.toggleMic();
+        this.micMode = active;
+        micBtn.classList.toggle('active', active);
+        micBtn.textContent = active ? '🎙️ 关闭麦克风驱动（收音中）' : '🎙️ 开启麦克风声波驱动';
+        document.getElementById('auroraSource').textContent = active ? '实时麦克风声波' : '磁场触控合成器';
+        document.getElementById('auroraHint').textContent = active
+          ? '麦克风收音已开启：说话、哼唱或播放音乐，极光幕布与射线光柱将随声波剧烈舞动！'
+          : '交互提示：划过夜空可用指尖磁场抬升极光并洒下星尘；点击可激发极光光柱；也支持导入任意本地音频驱动极光起舞。';
+      });
+
+      // 导入本地音频文件实时驱动极光频谱
+      const uploadBtn = document.getElementById('auroraUploadBtn');
+      const fileInput = document.getElementById('auroraMusicInput');
+      if (uploadBtn && fileInput) {
+        uploadBtn.addEventListener('click', () => {
+          if (this.localMusicActive && global.MuseumAudio) {
+            global.MuseumAudio.stopLocalAudio();
+            this.localMusicActive = false;
+            uploadBtn.classList.remove('active');
+            uploadBtn.textContent = '🎧 导入本地音乐驱动极光';
+            document.getElementById('auroraSource').textContent = this.micMode ? '实时麦克风声波' : '磁场触控合成器';
+          } else {
+            fileInput.value = '';
+            fileInput.click();
+          }
+        });
+
+        fileInput.addEventListener('change', async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file || !global.MuseumAudio) return;
+          uploadBtn.textContent = '⏳ 正在解析音频…';
+          const track = await global.MuseumAudio.playLocalAudioFile(file);
+          if (track) {
+            this.localMusicActive = true;
+            if (global.enableMuseumAudioUI) global.enableMuseumAudioUI();
+            const shortName = track.length > 10 ? track.slice(0, 10) + '…' : track;
+            uploadBtn.classList.add('active');
+            uploadBtn.textContent = `⏹ 停止：${shortName}`;
+            document.getElementById('auroraSource').textContent = '本地音乐频谱';
+          } else {
+            uploadBtn.textContent = '🎧 导入本地音乐驱动极光';
+          }
+        });
+      }
+
+      const triggerNoteAt = (x, y, withPillar) => {
+        const normX = x / Math.max(1, this.width);
+        const normY = y / Math.max(1, this.height);
+        const freq = global.MuseumAudio ? global.MuseumAudio.playAuroraNote(normX, normY) : 432;
+        document.getElementById('auroraFreq').textContent = `${freq} Hz`;
+        this._spawnPulse(x, y);
+        this._spawnStardust(x, y, withPillar ? 18 : 6);
+        if (withPillar) {
+          this._spawnPillar(x, y);
+        }
+      };
+
+      this.canvas.addEventListener('pointerdown', (e) => {
+        if (!this.running) return;
+        this.pointer.x = e.clientX;
+        this.pointer.y = e.clientY;
+        this.pointer.active = true;
+        this.pointer.down = true;
+        this.pointer.energy = 1.0;
+        triggerNoteAt(e.clientX, e.clientY, true);
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (!this.running) return;
+        this.pointer.x = e.clientX;
+        this.pointer.y = e.clientY;
+        this.pointer.active = true;
+        this.pointer.energy = Math.min(1, this.pointer.energy + 0.25);
+
+        // 划过夜空持续洒下细腻星尘
+        if (Math.random() < 0.65) {
+          this._spawnStardust(e.clientX, e.clientY, this.pointer.down ? 3 : 1);
+        }
+
+        const now = performance.now();
+        const interval = this.pointer.down ? 130 : 230;
+        if (now - this.lastNoteTime > interval) {
+          triggerNoteAt(e.clientX, e.clientY, this.pointer.down);
+          this.lastNoteTime = now;
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        this.pointer.down = false;
+      });
+
+      this.canvas.addEventListener('pointerleave', () => {
+        this.pointer.active = false;
+        this.pointer.down = false;
+      });
+    }
+
+    _spawnPulse(x, y) {
+      const accents = PALETTES[this.paletteKey].accent;
+      this.pulses.push({
+        x,
+        y,
+        r: 8,
+        maxR: 150,
+        alpha: 0.68,
+        color: accents[Math.floor(Math.random() * accents.length)]
+      });
+    }
+
+    _spawnPillar(x, y) {
+      const accents = PALETTES[this.paletteKey].accent;
+      this.pillars.push({
+        x,
+        y,
+        width: 26 + Math.random() * 34,
+        alpha: 0.85,
+        color: accents[Math.floor(Math.random() * accents.length)]
+      });
+    }
+
+    _spawnStardust(x, y, count) {
+      const accents = PALETTES[this.paletteKey].accent;
+      for (let i = 0; i < count; i++) {
+        this.stardust.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: -0.6 - Math.random() * 1.6, // 随极光向上飘升
+          size: 1 + Math.random() * 2.2,
+          life: 1.0,
+          color: accents[Math.floor(Math.random() * accents.length)]
+        });
+      }
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      this.stars = [];
+      for (let i = 0; i < 220; i++) {
+        this.stars.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height * 0.72,
+          r: 0.45 + Math.random() * 1.45,
+          phase: Math.random() * Math.PI * 2,
+          twinkle: 0.015 + Math.random() * 0.032
+        });
+      }
+
+      // 构建 3 组极简极夜星座连线
+      this.constellations = [
+        [
+          [0.14, 0.18], [0.19, 0.14], [0.24, 0.17], [0.27, 0.24], [0.21, 0.27]
+        ],
+        [
+          [0.44, 0.12], [0.49, 0.16], [0.55, 0.13], [0.58, 0.20]
+        ],
+        [
+          [0.72, 0.16], [0.78, 0.12], [0.83, 0.18], [0.80, 0.25], [0.74, 0.23]
+        ]
+      ];
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.resize();
+      const loop = () => {
+        if (!this.running) return;
+        this._update();
+        this._draw();
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      if (this.micMode && global.MuseumAudio) {
+        global.MuseumAudio.stopMic();
+        this.micMode = false;
+        const micBtn = document.getElementById('auroraMicBtn');
+        micBtn.classList.remove('active');
+        micBtn.textContent = '🎙️ 开启麦克风声波驱动';
+        document.getElementById('auroraSource').textContent = '磁场触控合成器';
+      }
+      if (this.localMusicActive && global.MuseumAudio) {
+        global.MuseumAudio.stopLocalAudio();
+        this.localMusicActive = false;
+        const uploadBtn = document.getElementById('auroraUploadBtn');
+        if (uploadBtn) {
+          uploadBtn.classList.remove('active');
+          uploadBtn.textContent = '🎧 导入本地音乐驱动极光';
+        }
+        document.getElementById('auroraSource').textContent = '磁场触控合成器';
+      }
+    }
+
+    _update() {
+      this.time += 0.011 * this.speed;
+      this.pointer.energy *= 0.95;
+
+      // 自动冥想演奏
+      if (this.autoPlay) {
+        this.autoTimer += 0.016;
+        if (this.autoTimer > 0.78) {
+          this.autoTimer = 0;
+          const x = this.width * (0.15 + Math.random() * 0.7);
+          const y = this.height * (0.24 + Math.random() * 0.34);
+          const freq = global.MuseumAudio
+            ? global.MuseumAudio.playAuroraNote(x / this.width, y / this.height)
+            : 432;
+          document.getElementById('auroraFreq').textContent = `${freq} Hz`;
+          this._spawnPulse(x, y);
+          this._spawnPillar(x, y);
+          this._spawnStardust(x, y, 10);
+        }
+      }
+
+      // 偶发极夜流星
+      if (Math.random() < 0.006 && this.meteors.length < 2) {
+        this.meteors.push({
+          x: this.width * (0.2 + Math.random() * 0.75),
+          y: this.height * (0.04 + Math.random() * 0.22),
+          vx: -8 - Math.random() * 5,
+          vy: 3 + Math.random() * 2.5,
+          life: 1.0
+        });
+      }
+
+      for (let i = this.meteors.length - 1; i >= 0; i--) {
+        const m = this.meteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life -= 0.025;
+        if (m.life <= 0) this.meteors.splice(i, 1);
+      }
+
+      for (let i = this.pulses.length - 1; i >= 0; i--) {
+        const p = this.pulses[i];
+        p.r += 2.2;
+        p.alpha *= 0.96;
+        if (p.r >= p.maxR || p.alpha < 0.01) this.pulses.splice(i, 1);
+      }
+
+      for (let i = this.pillars.length - 1; i >= 0; i--) {
+        const pl = this.pillars[i];
+        pl.alpha *= 0.955;
+        pl.width += 0.45;
+        if (pl.alpha < 0.015) this.pillars.splice(i, 1);
+      }
+
+      for (let i = this.stardust.length - 1; i >= 0; i--) {
+        const sd = this.stardust[i];
+        sd.x += sd.vx + Math.sin(this.time * 2 + i) * 0.25;
+        sd.y += sd.vy;
+        sd.life -= 0.018;
+        if (sd.life <= 0) this.stardust.splice(i, 1);
+      }
+    }
+
+    _draw() {
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+      const pal = PALETTES[this.paletteKey];
+      const horizonY = h * 0.76;
+
+      const spectrum = global.MuseumAudio ? global.MuseumAudio.getSpectrum(this.micMode) : null;
+      const energy = global.MuseumAudio ? global.MuseumAudio.getEnergy(this.micMode) : 0;
+
+      // 更新地磁指数读数
+      const kp = (4.4 + energy * 4.2 + this.pointer.energy * 1.1 + Math.sin(this.time) * 0.25).toFixed(1);
+      document.getElementById('auroraKp').textContent = `Kp ${kp}`;
+
+      // 1. 极夜渐变天幕
+      const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+      sky.addColorStop(0, pal.skyTop);
+      sky.addColorStop(0.55, pal.skyMid);
+      sky.addColorStop(1, pal.skyBot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, horizonY);
+
+      // 2. 闪烁星空与极简极夜星座连线
+      for (const s of this.stars) {
+        s.phase += s.twinkle;
+        const a = 0.22 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(235, 245, 255, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.14)';
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.65)';
+      ctx.lineWidth = 0.8;
+      for (const group of this.constellations) {
+        ctx.beginPath();
+        group.forEach(([nx, ny], i) => {
+          const px = nx * w;
+          const py = ny * h;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        group.forEach(([nx, ny]) => {
+          ctx.beginPath();
+          ctx.arc(nx * w, ny * h, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+
+      // 3. 极夜流星
+      for (const m of this.meteors) {
+        ctx.save();
+        const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${m.life.toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 音频强拍微光星尘爆发（在本地音乐/麦克风/演奏时深度视听共振）
+      if (energy - this.prevEnergy > 0.085 && energy > 0.22 && this.stardust.length < 180) {
+        const bx = this.width * (0.2 + Math.random() * 0.6);
+        const by = this.height * (0.22 + Math.random() * 0.28);
+        this._spawnStardust(bx, by, 8);
+      }
+      this.prevEnergy = this.prevEnergy * 0.8 + energy * 0.2;
+
+      // 3.5. 极地地磁星盘频谱环（随音频实时放射 64 道细长极光射线）
+      this._drawGeomagneticDial(ctx, w, h, pal, spectrum, energy);
+
+      // 4. 多层丝绸极光幕布 + 垂直射线光柱（支持指尖磁场实时抬升与声波频谱驱动）
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+
+      pal.layers.forEach((layerStyle, idx) => {
+        const baseY = h * (0.43 + idx * 0.065);
+        const stepX = 10;
+
+        for (let x = 0; x <= w; x += stepX) {
+          const normX = x / Math.max(1, w);
+          const specIdx = Math.floor(normX * 44) + 2;
+          const specBoost = spectrum ? (spectrum[specIdx] / 255) * 95 : 0;
+
+          // 指尖磁场牵引：鼠标附近的极光被抬升并增亮
+          let pointerLift = 0;
+          let pointerGlow = 0;
+          if (this.pointer.active) {
+            const dx = x - this.pointer.x;
+            const dist = Math.abs(dx);
+            if (dist < 170) {
+              const influence = Math.pow(1 - dist / 170, 2);
+              pointerLift = influence * (48 + this.pointer.energy * 55);
+              pointerGlow = influence * 0.42;
+            }
+          }
+
+          // 复合正弦波模拟丝绸褶皱
+          const fold =
+            Math.sin(x * 0.0042 + this.time * (0.9 + idx * 0.25) + idx * 1.4) * 42 +
+            Math.cos(x * 0.0095 - this.time * 0.65 + idx * 2.1) * 20;
+
+          const rayWave = 0.68 + 0.32 * Math.sin(x * 0.032 + this.time * 2.2 + idx * 3);
+          const bottomY = baseY + fold - pointerLift * 0.55 - specBoost * 0.45;
+          const rayH = (125 + idx * 28 + specBoost * 1.2 + pointerLift * 1.1) * rayWave;
+
+          const grad = ctx.createLinearGradient(x, bottomY, x, bottomY - rayH);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          grad.addColorStop(0.14, layerStyle.bottom);
+          grad.addColorStop(0.5, layerStyle.mid);
+          grad.addColorStop(1, layerStyle.top);
+
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = Math.min(0.88, 0.22 + rayWave * 0.22 + energy * 0.24 + pointerGlow);
+          ctx.fillRect(x - 2, bottomY - rayH, stepX + 5, rayH + 16);
+        }
+      });
+
+      // 5. 点击激发的天顶极光光柱脉冲
+      for (const pl of this.pillars) {
+        const grad = ctx.createLinearGradient(pl.x, pl.y + 70, pl.x, Math.max(0, pl.y - 340));
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(0.25, pl.color);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = pl.alpha * 0.5;
+        ctx.fillRect(pl.x - pl.width * 0.5, pl.y - 340, pl.width, 410);
+      }
+
+      // 6. 指尖星尘粒子
+      for (const sd of this.stardust) {
+        ctx.globalAlpha = Math.max(0, sd.life);
+        ctx.fillStyle = sd.color;
+        ctx.beginPath();
+        ctx.arc(sd.x, sd.y, sd.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 7. 音符微光圆环
+      for (const p of this.pulses) {
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = p.alpha * 0.7;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 8. 极地冰湖水面与柔美极光倒影
+      const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      lakeGrad.addColorStop(0, pal.skyBot);
+      lakeGrad.addColorStop(1, '#02050c');
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const refLayer = pal.layers[0];
+      for (let x = 0; x <= w; x += 20) {
+        const shimmer = 0.5 + 0.5 * Math.sin(x * 0.015 + this.time * 1.8);
+        const refH = 48 + shimmer * 68 + energy * 45;
+        const g = ctx.createLinearGradient(x, horizonY, x, horizonY + refH);
+        g.addColorStop(0, refLayer.mid);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.globalAlpha = 0.14 + shimmer * 0.11;
+        ctx.fillRect(x - 2, horizonY, 24, refH);
+      }
+      // 极地冰湖横向微澜
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let ry = horizonY + 12; ry < h; ry += 16) {
+        const offset = Math.sin(this.time * 1.4 + ry * 0.12) * 18;
+        ctx.beginPath();
+        ctx.moveTo(0, ry);
+        ctx.lineTo(w, ry + offset * 0.04);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 9. 远山剪影（分隔天空与冰湖）
+      ctx.save();
+      ctx.fillStyle = '#03070f';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= w; x += 32) {
+        const ridge =
+          horizonY -
+          Math.abs(Math.sin(x * 0.0038 + 1.1)) * 52 -
+          Math.abs(Math.cos(x * 0.0095)) * 22;
+        ctx.lineTo(x, ridge);
+      }
+      ctx.lineTo(w, horizonY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /** 绘制天幕深处的极地地磁星盘频谱环 */
+    _drawGeomagneticDial(ctx, w, h, pal, spectrum, energy) {
+      const cx = w * 0.46;
+      const cy = h * 0.34;
+      const baseR = Math.min(w, h) * 0.14 + energy * 18;
+      const bars = 64;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalCompositeOperation = 'screen';
+
+      // 外圈极细旋转天文刻度环
+      ctx.save();
+      ctx.rotate(this.time * 0.12);
+      ctx.strokeStyle = pal.accent[0];
+      ctx.globalAlpha = 0.12 + energy * 0.25;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 9]);
+      ctx.beginPath();
+      ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 64 道极光频谱射线
+      ctx.lineCap = 'round';
+      for (let i = 0; i < bars; i++) {
+        const a = (i / bars) * Math.PI * 2 - Math.PI * 0.5 + this.time * 0.06;
+        let amp = 0.06 + Math.sin(this.time * 2 + i * 0.4) * 0.03;
+        if (spectrum) {
+          const val = spectrum[Math.floor((i / bars) * 48) + 2] / 255;
+          amp = Math.max(amp, val);
+        }
+        const len = 6 + amp * 58;
+        const x1 = Math.cos(a) * (baseR + 4);
+        const y1 = Math.sin(a) * (baseR + 4);
+        const x2 = Math.cos(a) * (baseR + 4 + len);
+        const y2 = Math.sin(a) * (baseR + 4 + len);
+
+        ctx.strokeStyle = pal.accent[i % pal.accent.length];
+        ctx.globalAlpha = 0.12 + amp * 0.58;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  global.AuroraExhibit = new AuroraExhibit();
+})(window);
+
+
+/* === js\exhibits\gameExhibit.js === */
+/**
+ * 三号厅 · 捕风拾晴 (Catch the Clear)
+ * 升级版：25秒紧凑高爽感疗愈小游戏 + 观测环流光尾迹 + 轻度磁吸拾取 + 晴日暖阳丁达尔光束
+ */
+(function (global) {
+  'use strict';
+
+  const GAME_DURATION = 25;
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function lerpColor(c1, c2, t) {
+    const r = Math.round(lerp(c1[0], c2[0], t));
+    const g = Math.round(lerp(c1[1], c2[1], t));
+    const b = Math.round(lerp(c1[2], c2[2], t));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  class GameExhibit {
+    constructor() {
+      this.canvas = document.getElementById('gameCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.running = false;
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.time = 0;
+
+      // 游戏状态
+      this.state = 'idle'; // idle | playing | ended
+      this.score = 0;
+      this.combo = 0;
+      this.maxCombo = 0;
+      this.clarity = 35; // 0 ~ 100
+      this.timeLeft = GAME_DURATION;
+      this.lastFrameTime = 0;
+      this.spawnTimer = 0;
+      this.shakeTime = 0;
+
+      // 玩家集光观测环与流光尾迹
+      this.player = { x: 400, y: 360, tx: 400, ty: 360, r: 32 };
+      this.trail = [];
+
+      this.items = [];
+      this.sparks = [];
+      this.shockwaves = [];
+      this.floatTexts = [];
+      this.clouds = [];
+      this.clarityHistory = [];
+      this.historyTimer = 0;
+      this.lastReport = { title: '万里晴空 · CLEAR SKY', quote: '' };
+
+      this._bindUI();
+    }
+
+    _bindUI() {
+      const startBtn = document.getElementById('startGameBtn');
+      const restartBtn = document.getElementById('restartGameBtn');
+      const downloadBtn = document.getElementById('downloadPostcardBtn');
+
+      startBtn.addEventListener('click', () => this.startGame());
+      restartBtn.addEventListener('click', () => this.startGame());
+      if (downloadBtn) {
+        downloadBtn.addEventListener('click', () => this._exportPostcardPNG());
+      }
+
+      const updateTarget = (clientX, clientY) => {
+        if (!this.running) return;
+        this.player.tx = clientX;
+        this.player.ty = clientY;
+      };
+
+      this.canvas.addEventListener('pointermove', (e) => updateTarget(e.clientX, e.clientY));
+      this.canvas.addEventListener('pointerdown', (e) => updateTarget(e.clientX, e.clientY));
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (this.state === 'idle') {
+        this.player.x = this.player.tx = this.width * 0.5;
+        this.player.y = this.player.ty = this.height * 0.62;
+      }
+
+      if (this.clouds.length === 0) {
+        for (let i = 0; i < 8; i++) {
+          this.clouds.push({
+            x: Math.random() * this.width,
+            y: Math.random() * this.height * 0.65,
+            r: 140 + Math.random() * 180,
+            speed: 0.25 + Math.random() * 0.45
+          });
+        }
+      }
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.resize();
+      this.lastFrameTime = performance.now();
+      const loop = (now) => {
+        if (!this.running) return;
+        const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
+        this.lastFrameTime = now;
+        this._update(dt);
+        this._draw();
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    startGame() {
+      this.state = 'playing';
+      this.score = 0;
+      this.combo = 0;
+      this.maxCombo = 0;
+      this.clarity = 35;
+      this.timeLeft = GAME_DURATION;
+      this.items = [];
+      this.sparks = [];
+      this.shockwaves = [];
+      this.floatTexts = [];
+      this.trail = [];
+      this.clarityHistory = [35];
+      this.historyTimer = 0;
+      this.spawnTimer = 0;
+
+      // 开局立刻刷出 3 个暖光粒子，免去等待
+      for (let i = 0; i < 3; i++) this._spawnItem(true);
+
+      document.getElementById('gameStartModal').classList.add('hidden');
+      document.getElementById('gameEndModal').classList.add('hidden');
+      this._syncHUD();
+
+      if (global.MuseumAudio && !global.MuseumAudio.enabled && global.enableMuseumAudioUI) {
+        global.enableMuseumAudioUI();
+      }
+    }
+
+    _endGame() {
+      this.state = 'ended';
+      let title = '多云转晴 · PARTLY CLEAR';
+      let quote = '风把厚重的云层推开了一道缝隙，微光正在向你靠拢。';
+
+      if (this.clarity >= 80 && this.score >= 160) {
+        title = '万里晴空 · CLEAR SKY';
+        quote = '你的专注驱散了所有低气压，此刻天空澄澈通透，内心满载暖阳。';
+      } else if (this.clarity >= 55) {
+        title = '拨云见日 · BREAKING DAWN';
+        quote = '虽然偶有阵风与阴云，但你稳稳接住了每一束微光，天气已然转晴。';
+      } else {
+        title = '阵雨初歇 · AFTER THE SHOWER';
+        quote = '阴霾仍在慢慢散去，不必着急，每一次深呼吸都在为晴天蓄力。';
+      }
+
+      this.lastReport = { title, quote };
+      document.getElementById('reportTitle').textContent = title;
+      document.getElementById('reportQuote').textContent = quote;
+      document.getElementById('reportScore').textContent = this.score;
+      document.getElementById('reportMaxCombo').textContent = `x${this.maxCombo}`;
+      document.getElementById('reportClarity').textContent = `${Math.round(this.clarity)}%`;
+      document.getElementById('gameEndModal').classList.remove('hidden');
+      this._drawReportChart();
+    }
+
+    /** 绘制 25 秒天空澄澈度演变折线图 */
+    _drawReportChart() {
+      const canvas = document.getElementById('reportChartCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pts = this.clarityHistory.length > 1 ? this.clarityHistory : [35, this.clarity];
+      const padX = 8;
+      const padY = 8;
+
+      // 背景参考横线
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      [0.25, 0.5, 0.75].forEach((r) => {
+        const y = padY + (h - padY * 2) * r;
+        ctx.beginPath();
+        ctx.moveTo(padX, y);
+        ctx.lineTo(w - padX, y);
+        ctx.stroke();
+      });
+
+      const coords = pts.map((val, idx) => {
+        const x = padX + (idx / Math.max(1, pts.length - 1)) * (w - padX * 2);
+        const y = h - padY - (Math.max(0, Math.min(100, val)) / 100) * (h - padY * 2);
+        return { x, y };
+      });
+
+      // 渐变面积填充
+      const areaGrad = ctx.createLinearGradient(0, 0, 0, h);
+      areaGrad.addColorStop(0, 'rgba(245, 201, 123, 0.36)');
+      areaGrad.addColorStop(1, 'rgba(108, 229, 232, 0.02)');
+      ctx.fillStyle = areaGrad;
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, h - padY);
+      coords.forEach((p) => ctx.lineTo(p.x, p.y));
+      ctx.lineTo(coords[coords.length - 1].x, h - padY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 折线主路径
+      const lineGrad = ctx.createLinearGradient(0, 0, w, 0);
+      lineGrad.addColorStop(0, '#6ce5e8');
+      lineGrad.addColorStop(1, '#f5c97b');
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      coords.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      // 终点高亮点
+      const last = coords[coords.length - 1];
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /** 导出高清《情绪气象纪念明信片》PNG */
+    _exportPostcardPNG() {
+      const card = document.createElement('canvas');
+      card.width = 900;
+      card.height = 1200;
+      const ctx = card.getContext('2d');
+      const t = Math.max(0, Math.min(1, this.clarity / 100));
+
+      // 卡片外底色
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, 900, 1200);
+
+      // 内框精致细线
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, 828, 1128);
+
+      // 顶部艺术天空画幅
+      const sky = ctx.createLinearGradient(64, 120, 64, 700);
+      sky.addColorStop(0, lerpColor([14, 18, 28], [22, 82, 152], t));
+      sky.addColorStop(0.62, lerpColor([24, 28, 40], [56, 138, 192], t));
+      sky.addColorStop(1, lerpColor([15, 19, 28], [238, 178, 112], t * 0.92));
+      ctx.fillStyle = sky;
+      ctx.fillRect(64, 120, 772, 560);
+
+      // 天空暖阳与光环
+      const sunX = 640;
+      const sunY = 260;
+      const sunG = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 210);
+      sunG.addColorStop(0, 'rgba(255, 250, 224, 0.92)');
+      sunG.addColorStop(0.4, 'rgba(245, 201, 123, 0.35)');
+      sunG.addColorStop(1, 'rgba(245, 201, 123, 0)');
+      ctx.fillStyle = sunG;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 210, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 画幅内观测罗盘印记
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 96, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 顶部馆名与日期
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+      ctx.fillStyle = '#6ce5e8';
+      ctx.font = '500 18px Consolas, monospace';
+      ctx.fillText('BUREAU OF EMOTIONAL METEOROLOGY · EXHIBITION POSTCARD', 64, 88);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(238, 243, 251, 0.65)';
+      ctx.fillText(dateStr, 836, 88);
+      ctx.textAlign = 'left';
+
+      // 标题与诗意寄语
+      ctx.fillStyle = '#eef3fb';
+      ctx.font = '600 44px "Microsoft YaHei", serif';
+      ctx.fillText(this.lastReport.title, 64, 770);
+
+      ctx.fillStyle = 'rgba(226, 235, 248, 0.78)';
+      ctx.font = '400 24px "Microsoft YaHei", sans-serif';
+      const quote = this.lastReport.quote || '每一次主动捕捉微光，都在改写天空的天气。';
+      ctx.fillText(quote.slice(0, 24), 64, 825);
+      if (quote.length > 24) ctx.fillText(quote.slice(24), 64, 862);
+
+      // 观测数据栏
+      const metrics = [
+        ['晴朗积分', `${this.score}`],
+        ['最高连击', `x${this.maxCombo}`],
+        ['天空澄澈度', `${Math.round(this.clarity)}%`]
+      ];
+      metrics.forEach(([label, val], idx) => {
+        const bx = 64 + idx * 264;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.fillRect(bx, 916, 244, 120);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.strokeRect(bx, 916, 244, 120);
+        ctx.fillStyle = 'rgba(200, 214, 234, 0.65)';
+        ctx.font = '400 18px "Microsoft YaHei", sans-serif';
+        ctx.fillText(label, bx + 22, 956);
+        ctx.fillStyle = '#f5c97b';
+        ctx.font = '600 38px Consolas, monospace';
+        ctx.fillText(val, bx + 22, 1008);
+      });
+
+      // 底部落款
+      ctx.fillStyle = 'rgba(200, 214, 234, 0.45)';
+      ctx.font = '400 17px "Microsoft YaHei", sans-serif';
+      ctx.fillText('情绪气象局 · 数字视觉设计线上艺术博物馆收藏票根', 64, 1114);
+
+      const link = document.createElement('a');
+      link.download = `情绪气象明信片-${dateStr}.png`;
+      link.href = card.toDataURL('image/png');
+      link.click();
+    }
+
+    _syncHUD() {
+      document.getElementById('gameScore').textContent = this.score;
+      document.getElementById('gameCombo').textContent = `x${Math.max(1, this.combo)}`;
+      document.getElementById('gameTime').textContent = `${Math.ceil(this.timeLeft)}s`;
+      document.getElementById('gameClarityFill').style.width = `${Math.max(0, Math.min(100, this.clarity))}%`;
+
+      const stageEl = document.getElementById('skyStagePill');
+      if (stageEl) {
+        let stage = '当前天象：云层蓄积';
+        if (this.clarity < 30) stage = '当前天象：阴霾笼罩';
+        else if (this.clarity >= 80) stage = '当前天象：万里晴空';
+        else if (this.clarity >= 55) stage = '当前天象：云隙透光';
+        stageEl.textContent = stage;
+      }
+    }
+
+    _spawnItem(forceSun) {
+      const roll = Math.random();
+      let type = 'sun';
+      if (!forceSun) {
+        if (roll < 0.25) type = 'storm';
+        else if (roll > 0.82) type = 'dew';
+      }
+
+      const fromTop = Math.random() < 0.72;
+      const x = fromTop ? 70 + Math.random() * (this.width - 140) : -30;
+      const y = fromTop ? -25 : 100 + Math.random() * (this.height * 0.62);
+
+      const progress = (GAME_DURATION - this.timeLeft) / GAME_DURATION;
+      const speedFactor = 1 + progress * 0.55;
+      const vx = fromTop ? (Math.random() - 0.5) * 95 : (130 + Math.random() * 95) * speedFactor;
+      const vy = fromTop ? (135 + Math.random() * 115) * speedFactor : (Math.random() - 0.5) * 65;
+
+      this.items.push({
+        type,
+        x,
+        y,
+        vx,
+        vy,
+        r: type === 'storm' ? 23 : type === 'dew' ? 19 : 16,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    _spawnSparks(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 185;
+        this.sparks.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 1.0,
+          size: 2 + Math.random() * 3,
+          color
+        });
+      }
+    }
+
+    _update(dt) {
+      this.time += dt;
+
+      for (const c of this.clouds) {
+        c.x += c.speed * 25 * dt;
+        if (c.x - c.r > this.width) c.x = -c.r;
+      }
+
+      // 观测环平滑跟随并记录流光尾迹
+      this.player.x += (this.player.tx - this.player.x) * Math.min(1, dt * 16);
+      this.player.y += (this.player.ty - this.player.y) * Math.min(1, dt * 16);
+      this.trail.push({ x: this.player.x, y: this.player.y, life: 1.0 });
+      if (this.trail.length > 16) this.trail.shift();
+      for (const tr of this.trail) tr.life -= dt * 3.5;
+
+      if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
+
+      if (this.state === 'playing') {
+        this.timeLeft -= dt;
+        this.historyTimer += dt;
+        if (this.historyTimer >= 0.5) {
+          this.historyTimer = 0;
+          this.clarityHistory.push(Math.round(this.clarity));
+        }
+        if (this.timeLeft <= 0) {
+          this.timeLeft = 0;
+          this.clarityHistory.push(Math.round(this.clarity));
+          this._syncHUD();
+          this._endGame();
+          return;
+        }
+
+        // 25 秒紧凑刷新节奏
+        this.spawnTimer += dt;
+        const progress = (GAME_DURATION - this.timeLeft) / GAME_DURATION;
+        const interval = Math.max(0.24, 0.46 - progress * 0.18);
+        if (this.spawnTimer >= interval) {
+          this.spawnTimer = 0;
+          this._spawnItem(false);
+        }
+
+        for (let i = this.items.length - 1; i >= 0; i--) {
+          const it = this.items[i];
+          it.phase += dt * 4.5;
+
+          // 晴光与彩虹露珠靠近观测环时轻度磁吸，提升拾取爽感
+          const dx = this.player.x - it.x;
+          const dy = this.player.y - it.y;
+          const dist = Math.hypot(dx, dy);
+          if (it.type !== 'storm' && dist < 105 && dist > 1) {
+            it.x += (dx / dist) * 190 * dt;
+            it.y += (dy / dist) * 190 * dt;
+          }
+
+          it.x += (it.vx + Math.sin(it.phase) * 26) * dt;
+          it.y += it.vy * dt;
+
+          if (dist < it.r + this.player.r) {
+            this._handleCollision(it);
+            this.items.splice(i, 1);
+            continue;
+          }
+
+          if (it.x > this.width + 80 || it.y > this.height + 80 || it.x < -80) {
+            this.items.splice(i, 1);
+          }
+        }
+
+        this._syncHUD();
+      }
+
+      for (let i = this.sparks.length - 1; i >= 0; i--) {
+        const s = this.sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= 0.94;
+        s.vy *= 0.94;
+        s.life -= dt * 1.7;
+        if (s.life <= 0) this.sparks.splice(i, 1);
+      }
+
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+        const sw = this.shockwaves[i];
+        sw.r += 460 * dt;
+        sw.alpha -= dt * 1.45;
+        if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+      }
+
+      for (let i = this.floatTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatTexts[i];
+        ft.y -= 52 * dt;
+        ft.life -= dt * 1.25;
+        if (ft.life <= 0) this.floatTexts.splice(i, 1);
+      }
+    }
+
+    _handleCollision(it) {
+      if (it.type === 'sun') {
+        this.combo += 1;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        const pts = 10 + Math.min(20, Math.floor(this.combo / 2) * 5);
+        this.score += pts;
+        this.clarity = Math.min(100, this.clarity + 6.5);
+        this._spawnSparks(it.x, it.y, '#f5c97b', 16);
+        this.floatTexts.push({ x: it.x, y: it.y, text: `+${pts}`, color: '#fde68a', life: 1 });
+        if (global.MuseumAudio) global.MuseumAudio.playGameSound('sun', this.combo);
+      } else if (it.type === 'dew') {
+        this.combo += 1;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        this.score += 30;
+        this.clarity = Math.min(100, this.clarity + 14);
+        this._spawnSparks(it.x, it.y, '#6ce5e8', 26);
+        this.shockwaves.push({ x: it.x, y: it.y, r: 16, alpha: 0.92 });
+        this.floatTexts.push({ x: it.x, y: it.y, text: '净化 +30', color: '#6ce5e8', life: 1.1 });
+        if (global.MuseumAudio) global.MuseumAudio.playGameSound('dew', this.combo);
+
+        for (let j = this.items.length - 1; j >= 0; j--) {
+          const other = this.items[j];
+          if (other.type === 'storm' && Math.hypot(other.x - it.x, other.y - it.y) < 280) {
+            this._spawnSparks(other.x, other.y, '#a78bfa', 14);
+            this.items.splice(j, 1);
+          }
+        }
+      } else if (it.type === 'storm') {
+        this.combo = 0;
+        this.clarity = Math.max(5, this.clarity - 15);
+        this.shakeTime = 0.28;
+        this._spawnSparks(it.x, it.y, '#fb7185', 20);
+        this.floatTexts.push({ x: it.x, y: it.y, text: '阴云 -15%', color: '#fb7185', life: 1 });
+        if (global.MuseumAudio) global.MuseumAudio.playGameSound('storm', 0);
+      }
+    }
+
+    _draw() {
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+      const t = Math.max(0, Math.min(1, this.clarity / 100));
+
+      ctx.save();
+      if (this.shakeTime > 0) {
+        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+      }
+
+      // 动态情绪天空：阴暗灰蓝 -> 通透晴空金霞
+      const topCol = lerpColor([14, 18, 28], [22, 82, 152], t);
+      const midCol = lerpColor([24, 28, 40], [56, 138, 192], t);
+      const botCol = lerpColor([15, 19, 28], [238, 178, 112], t * 0.9);
+
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, topCol);
+      sky.addColorStop(0.62, midCol);
+      sky.addColorStop(1, botCol);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 当澄澈度 > 45% 时浮现晴日暖阳与柔和丁达尔光束
+      if (t > 0.45) {
+        const sunAlpha = (t - 0.45) / 0.55;
+        const sunX = w * 0.78;
+        const sunY = h * 0.24;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 260);
+        sunGlow.addColorStop(0, `rgba(255, 248, 220, ${(0.55 * sunAlpha).toFixed(3)})`);
+        sunGlow.addColorStop(0.4, `rgba(245, 201, 123, ${(0.22 * sunAlpha).toFixed(3)})`);
+        sunGlow.addColorStop(1, 'rgba(245, 201, 123, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 丁达尔光束
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let r = 0; r < 4; r++) {
+          const angle = 2.1 + r * 0.22 + Math.sin(this.time * 0.4 + r) * 0.04;
+          const rayGrad = ctx.createLinearGradient(sunX, sunY, sunX + Math.cos(angle) * 650, sunY + Math.sin(angle) * 650);
+          rayGrad.addColorStop(0, `rgba(255, 236, 179, ${(0.12 * sunAlpha).toFixed(3)})`);
+          rayGrad.addColorStop(1, 'rgba(255, 236, 179, 0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          ctx.lineTo(sunX + Math.cos(angle - 0.05) * 700, sunY + Math.sin(angle - 0.05) * 700);
+          ctx.lineTo(sunX + Math.cos(angle + 0.05) * 700, sunY + Math.sin(angle + 0.05) * 700);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 飘动云团
+      for (const c of this.clouds) {
+        const g = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.r);
+        const alpha = 0.08 + t * 0.1;
+        g.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 气象实体
+      for (const it of this.items) {
+        ctx.save();
+        if (it.type === 'sun') {
+          const glow = ctx.createRadialGradient(it.x, it.y, 2, it.x, it.y, it.r * 2.2);
+          glow.addColorStop(0, '#fffbeb');
+          glow.addColorStop(0.42, '#f5c97b');
+          glow.addColorStop(1, 'rgba(245, 201, 123, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.r * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 精致十字星芒
+          ctx.strokeStyle = 'rgba(255, 250, 225, 0.85)';
+          ctx.lineWidth = 1.4;
+          const fl = it.r * 1.45;
+          ctx.beginPath();
+          ctx.moveTo(it.x - fl, it.y);
+          ctx.lineTo(it.x + fl, it.y);
+          ctx.moveTo(it.x, it.y - fl);
+          ctx.lineTo(it.x, it.y + fl);
+          ctx.stroke();
+        } else if (it.type === 'dew') {
+          const glow = ctx.createRadialGradient(it.x, it.y, 2, it.x, it.y, it.r * 2.3);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(0.4, '#6ce5e8');
+          glow.addColorStop(0.75, 'rgba(167, 139, 250, 0.5)');
+          glow.addColorStop(1, 'rgba(108, 229, 232, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.r * 2.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
+          ctx.lineWidth = 1.5;
+          const fl = it.r * 1.65;
+          ctx.beginPath();
+          ctx.moveTo(it.x - fl, it.y);
+          ctx.lineTo(it.x + fl, it.y);
+          ctx.moveTo(it.x, it.y - fl);
+          ctx.lineTo(it.x, it.y + fl);
+          ctx.stroke();
+        } else {
+          const glow = ctx.createRadialGradient(it.x, it.y, 4, it.x, it.y, it.r * 1.65);
+          glow.addColorStop(0, '#2a1026');
+          glow.addColorStop(0.6, 'rgba(251, 113, 133, 0.78)');
+          glow.addColorStop(1, 'rgba(251, 113, 133, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.r * 1.65, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 暗云警示外环
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.r * 1.15, it.phase, it.phase + Math.PI * 1.6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = 'rgba(255, 215, 222, 0.95)';
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(it.x + 3, it.y - 10);
+          ctx.lineTo(it.x - 5, it.y + 1);
+          ctx.lineTo(it.x + 2, it.y + 1);
+          ctx.lineTo(it.x - 4, it.y + 11);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 净化光波
+      for (const sw of this.shockwaves) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(108, 229, 232, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 爆炸火花
+      for (const s of this.sparks) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 观测环流光尾迹
+      ctx.save();
+      for (let i = 0; i < this.trail.length; i++) {
+        const tr = this.trail[i];
+        if (tr.life <= 0) continue;
+        const ratio = i / Math.max(1, this.trail.length);
+        ctx.fillStyle = `rgba(245, 201, 123, ${(ratio * 0.24).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, 4 + ratio * 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 玩家「集光观测环」（连击 >= 5 时泛起金色高能光环）
+      ctx.save();
+      ctx.translate(this.player.x, this.player.y);
+      const comboBoost = this.combo >= 5 ? 0.2 + Math.sin(this.time * 6) * 0.08 : 0;
+      const ringGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, this.player.r * 1.75);
+      ringGrad.addColorStop(0, `rgba(255, 245, 210, ${(0.28 + comboBoost).toFixed(2)})`);
+      ringGrad.addColorStop(1, 'rgba(108, 229, 232, 0)');
+      ctx.fillStyle = ringGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.player.r * 1.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.player.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.rotate(this.time * 1.5);
+      ctx.strokeStyle = 'rgba(245, 201, 123, 0.9)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([8, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.player.r + 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 漂浮得分反馈
+      ctx.save();
+      ctx.font = '600 15px "JetBrains Mono", sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of this.floatTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
+  global.GameExhibit = new GameExhibit();
+})(window);
+
+
+/* === js\exhibits\windExhibit.js === */
+/**
+ * 四号厅 · 风语体感 (Kinetic Wind)
+ * 核心功能：摄像头体感交互（实时像素帧差动作网格追踪） + 1100枚发光风羽粒子流体动画
+ * 支持优雅降级：无摄像头或未授权时自动使用鼠标/触控划动吹风
+ */
+(function (global) {
+  'use strict';
+
+  const WIND_PALETTES = {
+    dawn: ['#f5c97b', '#fde68a', '#6ce5e8', '#ffffff'],
+    breeze: ['#6ce5e8', '#38bdf8', '#a7f3d0', '#e0f2fe'],
+    sakura: ['#fda4af', '#f472b6', '#c084fc', '#fef3c7']
+  };
+
+  class WindExhibit {
+    constructor() {
+      this.canvas = document.getElementById('windCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.video = document.getElementById('webcamVideo');
+      this.previewCanvas = document.getElementById('motionPreviewCanvas');
+      this.previewCtx = this.previewCanvas.getContext('2d');
+
+      // 离屏缓冲用于像素帧差检测
+      this.offCanvas = document.createElement('canvas');
+      this.offCanvas.width = 160;
+      this.offCanvas.height = 120;
+      this.offCtx = this.offCanvas.getContext('2d', { willReadFrequently: true });
+      this.prevFrame = null;
+
+      this.running = false;
+      this.rafId = null;
+      this.width = 0;
+      this.height = 0;
+      this.time = 0;
+
+      this.particles = [];
+      this.paletteKey = 'dawn';
+      this.fieldMode = 'flow'; // flow(自由气流) | vortex(引力气旋) | converge(星环聚散)
+      this.sensitivity = 2; // 1 低 | 2 中 | 3 高
+
+      // 摄像头状态
+      this.camActive = false;
+      this.camStream = null;
+      this.motionGrid = []; // 存储活跃动作点
+      this.lastCentroid = null;
+      this.windSpeed = 2.4;
+      this.lastChimeTime = 0;
+
+      // 鼠标降级牵引
+      this.pointer = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, active: false };
+
+      this._bindUI();
+    }
+
+    _bindUI() {
+      const toggleCamBtn = document.getElementById('toggleCamBtn');
+      const burstBtn = document.getElementById('windBurstBtn');
+      const sensEl = document.getElementById('windSensitivity');
+      const paletteWrap = document.getElementById('windPalettes');
+      const modeWrap = document.getElementById('windFieldModes');
+
+      const modeLabels = { flow: '自由气流', vortex: '引力气旋', converge: '星环聚散' };
+      if (modeWrap) {
+        modeWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip-btn');
+          if (!btn) return;
+          modeWrap.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.fieldMode = btn.dataset.mode;
+          document.getElementById('windModeReadout').textContent = modeLabels[this.fieldMode] || '自由气流';
+          // 切换形态时轻柔打散粒子，防止残留聚集
+          for (const p of this.particles) {
+            p.vx += (Math.random() - 0.5) * 4.5;
+            p.vy += (Math.random() - 0.5) * 4.5;
+          }
+        });
+      }
+
+      toggleCamBtn.addEventListener('click', () => {
+        if (this.camActive) this.stopCamera();
+        else this.startCamera();
+      });
+
+      burstBtn.addEventListener('click', () => {
+        this._applyCentralVortex();
+      });
+
+      const sensLabels = { 1: '低', 2: '中', 3: '高' };
+      sensEl.addEventListener('input', () => {
+        this.sensitivity = Number(sensEl.value);
+        document.getElementById('windSensVal').textContent = sensLabels[this.sensitivity];
+      });
+
+      paletteWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        paletteWrap.querySelectorAll('.chip-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.paletteKey = btn.dataset.palette;
+        const colors = WIND_PALETTES[this.paletteKey];
+        this.particles.forEach((p, idx) => {
+          p.color = colors[idx % colors.length];
+        });
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (!this.running) return;
+        this.pointer.vx = (e.clientX - this.pointer.x) * 0.45;
+        this.pointer.vy = (e.clientY - this.pointer.y) * 0.45;
+        this.pointer.px = this.pointer.x;
+        this.pointer.py = this.pointer.y;
+        this.pointer.x = e.clientX;
+        this.pointer.y = e.clientY;
+        this.pointer.active = true;
+      });
+    }
+
+    async startCamera() {
+      const btn = document.getElementById('toggleCamBtn');
+      const pill = document.getElementById('camStatusPill');
+      const text = document.getElementById('camStatusText');
+      const preview = document.getElementById('camPreviewBox');
+
+      try {
+        this.camStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 320, height: 240, facingMode: 'user' }
+        });
+        this.video.srcObject = this.camStream;
+        await this.video.play();
+
+        this.camActive = true;
+        this.prevFrame = null;
+        btn.textContent = '⏹ 关闭摄像头体感';
+        pill.classList.add('live');
+        text.textContent = '体感识别中：请对着镜头挥手';
+        preview.classList.remove('hidden');
+        document.getElementById('windModeReadout').textContent = '摄像头光流体感';
+      } catch (err) {
+        console.warn('摄像头不可用或未授权，保持鼠标风场模式:', err);
+        text.textContent = '未检测到摄像头 · 已启用鼠标风场';
+      }
+    }
+
+    stopCamera() {
+      if (this.camStream) {
+        this.camStream.getTracks().forEach((t) => t.stop());
+        this.camStream = null;
+      }
+      this.camActive = false;
+      this.prevFrame = null;
+      this.motionGrid = [];
+
+      document.getElementById('toggleCamBtn').textContent = '📷 开启摄像头体感交互';
+      document.getElementById('camStatusPill').classList.remove('live');
+      document.getElementById('camStatusText').textContent = '当前模式：鼠标/触控风场';
+      document.getElementById('camPreviewBox').classList.add('hidden');
+      document.getElementById('windModeReadout').textContent = '指针牵引';
+    }
+
+    _applyCentralVortex() {
+      const cx = this.width * 0.5;
+      const cy = this.height * 0.5;
+      for (const p of this.particles) {
+        // 顺手把局部过密粒子重新撒开，确保画面舒展
+        if (Math.random() < 0.35) {
+          p.x = Math.random() * this.width;
+          p.y = Math.random() * this.height;
+        }
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const dist = Math.max(45, Math.hypot(dx, dy));
+        p.vx += (-dy / dist) * 11 + (dx / dist) * 5;
+        p.vy += (dx / dist) * 11 + (dy / dist) * 5;
+      }
+      if (global.MuseumAudio) {
+        global.MuseumAudio.setWindSpeed(0.9);
+        global.MuseumAudio.playWindChime(0.95);
+      }
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width * dpr;
+      this.canvas.height = this.height * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (this.particles.length === 0) {
+        this._initParticles();
+      }
+    }
+
+    _initParticles() {
+      const colors = WIND_PALETTES[this.paletteKey];
+      this.particles = [];
+      for (let i = 0; i < 1100; i++) {
+        this.particles.push(this._makeParticle(colors[i % colors.length], true));
+      }
+    }
+
+    _makeParticle(color, randomAge) {
+      const maxAge = 240 + Math.random() * 320;
+      return {
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: (Math.random() - 0.5) * 1.5,
+        size: 1.1 + Math.random() * 2.0,
+        color,
+        baseAlpha: 0.35 + Math.random() * 0.58,
+        alpha: 0.5,
+        age: randomAge ? Math.random() * maxAge : 0,
+        maxAge,
+        orbitR: 55 + Math.random() * 105 // 错落星环轨道半径，防止重叠成单线或死点
+      };
+    }
+
+    _respawnParticle(p) {
+      p.x = Math.random() * this.width;
+      p.y = Math.random() * this.height;
+      p.vx = (Math.random() - 0.5) * 1.2;
+      p.vy = (Math.random() - 0.5) * 1.2;
+      p.age = 0;
+      p.maxAge = 240 + Math.random() * 320;
+    }
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      this.resize();
+      // 清空首帧底色
+      this.ctx.fillStyle = '#060910';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+
+      const loop = () => {
+        if (!this.running) return;
+        this._processCameraMotion();
+        this._update();
+        this._draw();
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+
+    stop() {
+      this.running = false;
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      if (this.camActive) {
+        this.stopCamera();
+      }
+    }
+
+    /** 摄像头像素帧差法：低延迟捕捉挥手动作，并在小窗绘制点阵热力反馈 */
+    _processCameraMotion() {
+      if (!this.camActive || this.video.readyState < 2) return;
+
+      const cw = 160;
+      const ch = 120;
+      // 镜像绘制摄像头画面，符合人类照镜子挥手直觉
+      this.offCtx.save();
+      this.offCtx.scale(-1, 1);
+      this.offCtx.drawImage(this.video, -cw, 0, cw, ch);
+      this.offCtx.restore();
+
+      const current = this.offCtx.getImageData(0, 0, cw, ch).data;
+      this.motionGrid = [];
+
+      // 绘制小窗暗色背景
+      this.previewCtx.fillStyle = '#05080f';
+      this.previewCtx.fillRect(0, 0, cw, ch);
+
+      if (this.prevFrame) {
+        const threshold = this.sensitivity === 3 ? 22 : this.sensitivity === 2 ? 32 : 46;
+        const step = 10;
+        let activeCells = 0;
+        let sumX = 0;
+        let sumY = 0;
+
+        for (let y = 0; y < ch; y += step) {
+          for (let x = 0; x < cw; x += step) {
+            const idx = (y * cw + x) * 4;
+            const diff =
+              (Math.abs(current[idx] - this.prevFrame[idx]) +
+                Math.abs(current[idx + 1] - this.prevFrame[idx + 1]) +
+                Math.abs(current[idx + 2] - this.prevFrame[idx + 2])) /
+              3;
+
+            if (diff > threshold) {
+              activeCells++;
+              sumX += x;
+              sumY += y;
+
+              const intensity = Math.min(1, diff / 90);
+              this.motionGrid.push({
+                x: (x / cw) * this.width,
+                y: (y / ch) * this.height,
+                intensity
+              });
+
+              // 小窗点阵热力反馈
+              this.previewCtx.fillStyle = `rgba(108, 229, 232, ${(0.3 + intensity * 0.7).toFixed(2)})`;
+              this.previewCtx.beginPath();
+              this.previewCtx.arc(x + 4, y + 4, 2 + intensity * 2.5, 0, Math.PI * 2);
+              this.previewCtx.fill();
+            }
+          }
+        }
+
+        const motionPct = Math.min(100, Math.round((activeCells / 45) * 100));
+        document.getElementById('motionLevelText').textContent = `${motionPct}%`;
+
+        // 计算动作质心移动矢量（推风方向）
+        if (activeCells > 2) {
+          const cx = (sumX / activeCells / cw) * this.width;
+          const cy = (sumY / activeCells / ch) * this.height;
+          if (this.lastCentroid) {
+            this.camVx = Math.max(-28, Math.min(28, (cx - this.lastCentroid.x) * 0.45));
+            this.camVy = Math.max(-28, Math.min(28, (cy - this.lastCentroid.y) * 0.45));
+          }
+          this.lastCentroid = { x: cx, y: cy };
+        } else {
+          this.camVx = (this.camVx || 0) * 0.85;
+          this.camVy = (this.camVy || 0) * 0.85;
+        }
+      }
+
+      this.prevFrame = new Uint8ClampedArray(current);
+    }
+
+    _update() {
+      this.time += 0.01;
+      let totalSpeed = 0;
+
+      for (const p of this.particles) {
+        // 生命周期管理：到期柔和重生，保证全屏粒子永远流动刷新、不塌缩死团
+        p.age += 1;
+        if (p.age >= p.maxAge) {
+          this._respawnParticle(p);
+        }
+        const fadeIn = Math.min(1, p.age / 30);
+        const fadeOut = Math.min(1, (p.maxAge - p.age) / 30);
+        p.alpha = p.baseAlpha * fadeIn * fadeOut;
+
+        // 基础自然气流场
+        const angle =
+          Math.sin(p.x * 0.0022 + this.time) * 1.2 +
+          Math.cos(p.y * 0.0025 + this.time * 0.7) * 0.9;
+        p.vx += Math.cos(angle) * 0.14 + 0.08;
+        p.vy += Math.sin(angle) * 0.12;
+
+        // 摄像头体感动作施力
+        if (this.camActive && this.motionGrid.length > 0) {
+          for (let m = 0; m < this.motionGrid.length; m += 2) {
+            const cell = this.motionGrid[m];
+            const dx = p.x - cell.x;
+            const dy = p.y - cell.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 11000) {
+              const factor = Math.pow(1 - d2 / 11000, 1.3) * cell.intensity * 1.35;
+              p.vx += ((this.camVx || 0) * 0.3 + (dx / (Math.sqrt(d2) + 12)) * 1.8) * factor;
+              p.vy += ((this.camVy || 0) * 0.3 + (dy / (Math.sqrt(d2) + 12)) * 1.8) * factor;
+            }
+          }
+        }
+
+        // 鼠标/触控吹风牵引（支持 自由气流 / 引力气旋 / 星环聚散 三种防塌缩力学形态）
+        const focusX = this.camActive && this.lastCentroid ? this.lastCentroid.x : this.pointer.x;
+        const focusY = this.camActive && this.lastCentroid ? this.lastCentroid.y : this.pointer.y;
+        const hasFocus = (this.camActive && this.lastCentroid) || this.pointer.active;
+
+        if (hasFocus && this.fieldMode === 'vortex') {
+          const dx = p.x - focusX;
+          const dy = p.y - focusY;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 240) {
+            const safeDist = Math.max(1, dist);
+            const nx = dx / safeDist;
+            const ny = dy / safeDist;
+            const f = 1 - safeDist / 240;
+
+            if (safeDist < 52) {
+              // 中心台风眼安全排斥区：温和推出，绝不塌缩成一个点
+              const repel = (1 - safeDist / 52) * 1.65;
+              p.vx += nx * repel - ny * 0.7;
+              p.vy += ny * repel + nx * 0.7;
+            } else {
+              // 外围强切向旋风 + 极轻微外圈引导
+              const radial = safeDist > 125 ? -0.14 * f : 0.08 * f;
+              p.vx += (-ny * 1.15 + nx * radial) * f;
+              p.vy += (nx * 1.15 + ny * radial) * f;
+            }
+          }
+        } else if (hasFocus && this.fieldMode === 'converge') {
+          const dx = p.x - focusX;
+          const dy = p.y - focusY;
+          const dist = Math.hypot(dx, dy);
+          const moveMag = Math.hypot(this.pointer.vx, this.pointer.vy);
+          if (dist < 250) {
+            const safeDist = Math.max(1, dist);
+            const nx = dx / safeDist;
+            const ny = dy / safeDist;
+
+            if (safeDist < 42) {
+              // 保持空心星环中心不被填死
+              const repel = (1 - safeDist / 42) * 1.8;
+              p.vx += nx * repel;
+              p.vy += ny * repel;
+            } else {
+              // 弹簧力引导至粒子各自的错落星环轨道 p.orbitR
+              const diff = p.orbitR - safeDist;
+              const spring = Math.max(-0.45, Math.min(0.45, diff * 0.008));
+              p.vx += nx * spring - ny * 0.42;
+              p.vy += ny * spring + nx * 0.42;
+            }
+
+            // 快速挥动鼠标时瞬间震散星环成漫天流光
+            if (moveMag > 6) {
+              p.vx += this.pointer.vx * 0.14 + nx * 0.9;
+              p.vy += this.pointer.vy * 0.14 + ny * 0.9;
+            }
+          }
+        } else if (this.pointer.active) {
+          const dx = p.x - this.pointer.x;
+          const dy = p.y - this.pointer.y;
+          const d2 = dx * dx + dy * dy;
+          const maxR2 = 7225; // 85 * 85
+          if (d2 < maxR2) {
+            const factor = Math.pow(1 - d2 / maxR2, 1.5);
+            const moveMag = Math.hypot(this.pointer.vx, this.pointer.vy);
+            const push = Math.min(0.65, moveMag * 0.08);
+            p.vx += this.pointer.vx * factor * 0.38 + (dx / (Math.sqrt(d2) + 12)) * factor * push;
+            p.vy += this.pointer.vy * factor * 0.38 + (dy / (Math.sqrt(d2) + 12)) * factor * push;
+          }
+        }
+
+        // 限制最大速度，保持丝滑轨迹
+        const curSpd = Math.hypot(p.vx, p.vy);
+        if (curSpd > 11) {
+          p.vx = (p.vx / curSpd) * 11;
+          p.vy = (p.vy / curSpd) * 11;
+        }
+
+        p.vx *= 0.945;
+        p.vy *= 0.945;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        totalSpeed += Math.hypot(p.vx, p.vy);
+
+        if (p.x > this.width + 15) p.x = -15;
+        if (p.x < -15) p.x = this.width + 15;
+        if (p.y > this.height + 15) p.y = -15;
+        if (p.y < -15) p.y = this.height + 15;
+      }
+
+      this.pointer.vx *= 0.85;
+      this.pointer.vy *= 0.85;
+
+      // 实时更新风速仪表、风声合成器与高空风铃共鸣
+      const avgSpeed = totalSpeed / this.particles.length;
+      this.windSpeed = this.windSpeed * 0.9 + avgSpeed * 1.8 * 0.1;
+      document.getElementById('windSpeedReadout').textContent = `${this.windSpeed.toFixed(1)} m/s`;
+      if (global.MuseumAudio) {
+        const normWind = Math.min(1, Math.max(0, (this.windSpeed - 1.5) / 10));
+        global.MuseumAudio.setWindSpeed(normWind);
+        const now = performance.now();
+        const gustMag = Math.hypot(this.pointer.vx, this.pointer.vy) + Math.hypot(this.camVx || 0, this.camVy || 0);
+        if ((this.windSpeed > 5.6 || gustMag > 11) && now - this.lastChimeTime > 680) {
+          this.lastChimeTime = now;
+          global.MuseumAudio.playWindChime(normWind);
+        }
+      }
+    }
+
+    _draw() {
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+
+      // 半透明蒙版制造流光风羽拖尾
+      ctx.fillStyle = 'rgba(6, 9, 16, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+
+      // 摄像头活跃动作点微光提示
+      if (this.camActive && this.motionGrid.length > 0) {
+        ctx.save();
+        for (const cell of this.motionGrid) {
+          ctx.fillStyle = `rgba(108, 229, 232, ${(cell.intensity * 0.14).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(cell.x, cell.y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 绘制风羽粒子线束（速度越快越璀璨，增强气流层次感）
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (const p of this.particles) {
+        const spd = Math.hypot(p.vx, p.vy);
+        const boost = Math.min(0.45, spd * 0.06);
+        ctx.strokeStyle = spd > 5.5 ? '#ffffff' : p.color;
+        ctx.globalAlpha = Math.min(1, p.alpha + boost);
+        ctx.lineWidth = p.size + Math.min(0.9, spd * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 2.8, p.y - p.vy * 2.8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  global.WindExhibit = new WindExhibit();
+})(window);
+
+
+/* === js\main.js === */
+/**
+ * 情绪气象局 · 主控路由与全局交互调度
+ */
+(function (global) {
+  'use strict';
+
+  const EXHIBITS = {
+    lobby: global.LobbyExhibit,
+    rain: global.RainExhibit,
+    aurora: global.AuroraExhibit,
+    game: global.GameExhibit,
+    wind: global.WindExhibit
+  };
+
+  const HALL_META = {
+    lobby: {
+      code: 'HALL 00',
+      cn: '入口大厅',
+      en: 'MAIN OBSERVATORY',
+      plaqueTitle: '情绪与气象的诗意同构',
+      science: '气象学通过气压、温度、湿度、地磁指数与风速矢量来描绘大气的瞬时平衡；任何极端天气，本质上都是大气系统释放积聚能量、重新寻找平衡的过程。',
+      psych: '心理学中的“具身认知”研究表明，人类倾向用物理气象隐喻内在心理状态。将抽象情绪具象为可观、可听、可触的天气现象，有助于完成情绪命名与心理疏解。'
+    },
+    rain: {
+      code: 'HALL 01',
+      cn: '沉思雨幕',
+      en: 'MELANCHOLY RAIN',
+      plaqueTitle: '低气压降水与粉红噪声疗愈',
+      science: '当暖湿气流遇冷抬升、气压骤降时，水汽凝结成雨并伴随空气负离子浓度上升；自然雨声的频谱接近“粉红噪声”，能量随频率升高而平稳衰减。',
+      psych: '稳定且可预测的雨声能够掩蔽突发环境干扰，降低杏仁核警觉度，帮助大脑进入放松的 Alpha 波状态，让忧郁转化为安静的内省与释怀。'
+    },
+    aurora: {
+      code: 'HALL 02',
+      cn: '极光频谱',
+      en: 'AWE AURORA',
+      plaqueTitle: '太阳风电离辐射与敬畏感',
+      science: '来自太阳的高能带电粒子沿地球磁力线涌入极地高层大气，撞击氧原子跃迁释放 557.7nm 翠绿光与 630nm 绯红光，撞击氮分子则绽放出靛蓝与紫罗兰辉光。',
+      psych: '心理学将面对宏大自然奇观时的体验称为“敬畏感（Awe）”。它能温柔地缩小自我焦虑边界，显著提升内心的宁静感与联结感。'
+    },
+    game: {
+      code: 'HALL 03',
+      cn: '捕风拾晴',
+      en: 'CATCH THE CLEAR',
+      plaqueTitle: '自然光照节律与情绪放晴',
+      science: '锋面过境后冷空气推开积云，太阳短波辐射穿透薄雾形成丁达尔光束，日照时长与照度直接调控人体褪黑素与血清素节律。',
+      psych: '“主动注意转移”是调节焦灼与低落的有效策略。通过有节奏地捕捉正向微光与即时视听正反馈，建立情绪掌控感与自我效能感。'
+    },
+    wind: {
+      code: 'HALL 04',
+      cn: '风语体感',
+      en: 'KINETIC WIND',
+      plaqueTitle: '气压梯度风场与具身释放',
+      science: '水平气压梯度力驱使空气自高压区流向低压区，在科里奥利力与局部涡旋共同作用下，织就千变万化的流场曲线与气旋结构。',
+      psych: '当人处于压力中时，身体常伴随僵硬与呼吸变浅。通过摄像头体感挥手或大弧度肢体舒展驱动风羽粒子，能够打破凝滞感，促成情绪的流动与释放。'
+    }
+  };
+
+  let currentView = 'lobby';
+  let userMuted = false;
+  let zenMode = false;
+  let transitionTimer = null;
+  const visitedHalls = new Set();
+
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const views = document.querySelectorAll('.exhibit-view');
+  const audioToggleBtn = document.getElementById('audioToggleBtn');
+  const audioToggleLabel = document.getElementById('audioToggleLabel');
+  const audioBars = document.getElementById('audioBars');
+  const aboutModal = document.getElementById('aboutModal');
+  const aboutBtn = document.getElementById('aboutBtn');
+  const closeAboutBtn = document.getElementById('closeAboutBtn');
+  const enterMuseumBtn = document.getElementById('enterMuseumBtn');
+  const liveClock = document.getElementById('liveClock');
+  const hallTransition = document.getElementById('hallTransition');
+  const plaqueDrawer = document.getElementById('plaqueDrawer');
+  const plaqueToggleBtn = document.getElementById('plaqueToggleBtn');
+  const closePlaqueBtn = document.getElementById('closePlaqueBtn');
+  const zenToggleBtn = document.getElementById('zenToggleBtn');
+  const zenExitBtn = document.getElementById('zenExitBtn');
+  const artCursor = document.getElementById('artCursor');
+
+  /** 点亮已漫游展厅的气象印记 */
+  function markHallVisited(target) {
+    if (!['rain', 'aurora', 'game', 'wind'].includes(target)) return;
+    visitedHalls.add(target);
+    const count = visitedHalls.size;
+    const label = document.getElementById('stampCountLabel');
+    const prog = document.getElementById('passportProgressText');
+    if (label) label.textContent = count === 4 ? '印记 4/4 ★' : `印记 ${count}/4`;
+    if (prog) prog.textContent = count === 4 ? '已集齐全部 4 / 4 展厅气象印记 ★' : `已点亮 ${count} / 4 展厅`;
+    document.querySelectorAll(`[data-stamp="${target}"]`).forEach((el) => {
+      el.classList.add('lit');
+    });
+  }
+
+  /** 切换纯净沉浸欣赏模式 */
+  function setZenMode(flag) {
+    zenMode = !!flag;
+    document.body.classList.toggle('zen-mode', zenMode);
+    if (zenExitBtn) zenExitBtn.classList.toggle('hidden', !zenMode);
+  }
+
+  function updatePlaque(target) {
+    const meta = HALL_META[target] || HALL_META.lobby;
+    document.getElementById('plaqueTag').textContent = `CURATORIAL PLAQUE · ${meta.code}`;
+    document.getElementById('plaqueTitle').textContent = meta.plaqueTitle;
+    document.getElementById('plaqueScience').textContent = meta.science;
+    document.getElementById('plaquePsych').textContent = meta.psych;
+  }
+
+  function playHallTransition(target) {
+    if (!hallTransition) return;
+    const meta = HALL_META[target];
+    if (!meta) return;
+    document.getElementById('transitionCode').textContent = meta.code;
+    document.getElementById('transitionTitle').textContent = meta.cn;
+    document.getElementById('transitionEn').textContent = meta.en;
+
+    clearTimeout(transitionTimer);
+    hallTransition.classList.add('show');
+    transitionTimer = setTimeout(() => {
+      hallTransition.classList.remove('show');
+    }, 520);
+  }
+
+  /** 更新音频按钮 UI */
+  function syncAudioUI(enabled) {
+    audioToggleLabel.textContent = enabled ? '声音: 开' : '声音: 关';
+    audioBars.classList.toggle('playing', enabled);
+  }
+
+  /** 暴露给子模块，当用户点击“自动演奏/开始游戏”时自动开启声音 */
+  global.enableMuseumAudioUI = function () {
+    if (!global.MuseumAudio) return;
+    const state = global.MuseumAudio.setEnabled(true);
+    syncAudioUI(state);
+  };
+
+  /** 切换展厅视图与 Canvas 动画生命周期 */
+  function navigateTo(target) {
+    if (!EXHIBITS[target]) return;
+    if (currentView === target) return;
+
+    // 停止当前展厅渲染，释放资源
+    if (EXHIBITS[currentView] && EXHIBITS[currentView].stop) {
+      EXHIBITS[currentView].stop();
+    }
+
+    currentView = target;
+    markHallVisited(target);
+    playHallTransition(target);
+    updatePlaque(target);
+
+    // 切换 DOM 激活态
+    views.forEach((v) => {
+      v.classList.toggle('active', v.id === `view-${target}`);
+    });
+    navBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.target === target);
+    });
+
+    // 启动新展厅渲染与对应环境音
+    if (EXHIBITS[currentView] && EXHIBITS[currentView].start) {
+      EXHIBITS[currentView].start();
+    }
+    if (global.MuseumAudio) {
+      global.MuseumAudio.setScene(currentView);
+    }
+  }
+
+  // 绑定所有带 data-target 属性的导航入口（顶部导航、Logo、大厅卡片、结算页跳转）
+  document.querySelectorAll('[data-target]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const target = el.dataset.target;
+      navigateTo(target);
+    });
+  });
+
+  // 入口大厅主按钮：开启声音并步入一号厅
+  enterMuseumBtn.addEventListener('click', () => {
+    global.enableMuseumAudioUI();
+    navigateTo('rain');
+  });
+
+  // 全局音频开关
+  audioToggleBtn.addEventListener('click', () => {
+    if (!global.MuseumAudio) return;
+    const enabled = global.MuseumAudio.toggle();
+    userMuted = !enabled;
+    syncAudioUI(enabled);
+  });
+
+  // 自动开启声音：优先尝试直接启动，若受浏览器自动播放策略限制，则在用户首次任意点击/按键时自动唤醒
+  function tryAutoEnableAudio() {
+    if (userMuted || !global.MuseumAudio) return;
+    global.MuseumAudio.setEnabled(true);
+    if (global.MuseumAudio.ctx && global.MuseumAudio.ctx.state === 'running') {
+      syncAudioUI(true);
+    } else {
+      syncAudioUI(true);
+      const unlock = () => {
+        if (userMuted || !global.MuseumAudio) return;
+        if (global.MuseumAudio.ctx && global.MuseumAudio.ctx.state === 'suspended') {
+          global.MuseumAudio.ctx.resume().then(() => {
+            global.MuseumAudio.setEnabled(true);
+            syncAudioUI(true);
+          });
+        } else {
+          global.MuseumAudio.setEnabled(true);
+          syncAudioUI(true);
+        }
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('keydown', unlock);
+        window.removeEventListener('touchstart', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { passive: true });
+      window.addEventListener('keydown', unlock, { passive: true });
+      window.addEventListener('touchstart', unlock, { passive: true });
+    }
+  }
+
+  // 展厅气象志 / 策展展签抽屉
+  if (plaqueToggleBtn && plaqueDrawer) {
+    plaqueToggleBtn.addEventListener('click', () => {
+      plaqueDrawer.classList.toggle('hidden');
+    });
+  }
+  if (closePlaqueBtn && plaqueDrawer) {
+    closePlaqueBtn.addEventListener('click', () => {
+      plaqueDrawer.classList.add('hidden');
+    });
+  }
+
+  // 纯净沉浸模式按钮绑定
+  if (zenToggleBtn) {
+    zenToggleBtn.addEventListener('click', () => setZenMode(!zenMode));
+  }
+  if (zenExitBtn) {
+    zenExitBtn.addEventListener('click', () => setZenMode(false));
+  }
+
+  // 策展手记弹窗
+  aboutBtn.addEventListener('click', () => aboutModal.classList.remove('hidden'));
+  closeAboutBtn.addEventListener('click', () => aboutModal.classList.add('hidden'));
+  aboutModal.addEventListener('click', (e) => {
+    if (e.target === aboutModal) aboutModal.classList.add('hidden');
+  });
+
+  // 键盘快捷键：0~4 切展厅 / H 纯净沉浸模式 / M 静音 / Esc 关闭弹窗或退出纯净
+  window.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Escape') {
+      aboutModal.classList.add('hidden');
+      if (plaqueDrawer) plaqueDrawer.classList.add('hidden');
+      if (zenMode) setZenMode(false);
+      return;
+    }
+    const lower = e.key.toLowerCase();
+    if (lower === 'h') {
+      setZenMode(!zenMode);
+      return;
+    }
+    if (lower === 'm' && global.MuseumAudio) {
+      const enabled = global.MuseumAudio.toggle();
+      userMuted = !enabled;
+      syncAudioUI(enabled);
+      return;
+    }
+    const map = { '0': 'lobby', '1': 'rain', '2': 'aurora', '3': 'game', '4': 'wind' };
+    if (map[e.key]) {
+      navigateTo(map[e.key]);
+    }
+  });
+
+  // 轻盈美术馆艺术跟随光环
+  if (artCursor && window.matchMedia('(pointer: fine)').matches) {
+    let cx = -100, cy = -100, tx = -100, ty = -100;
+    window.addEventListener('mousemove', (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      artCursor.classList.add('visible');
+      const interactive = e.target && e.target.closest('button, a, input, .exhibit-card, .brand');
+      artCursor.classList.toggle('hovering', !!interactive);
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => artCursor.classList.remove('visible'));
+
+    const renderCursor = () => {
+      cx += (tx - cx) * 0.2;
+      cy += (ty - cy) * 0.2;
+      const offset = artCursor.classList.contains('hovering') ? 9 : 14;
+      artCursor.style.transform = `translate3d(${(cx - offset).toFixed(1)}px, ${(cy - offset).toFixed(1)}px, 0)`;
+      requestAnimationFrame(renderCursor);
+    };
+    requestAnimationFrame(renderCursor);
+  }
+
+  // 实时气象站时钟
+  function updateClock() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    liveClock.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} UTC+8`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // 窗口大小变化时自适应当前画布
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (EXHIBITS[currentView] && EXHIBITS[currentView].resize) {
+        EXHIBITS[currentView].resize();
+      }
+    }, 120);
+  });
+
+  // 初始化进入页、展签内容并尝试自动开启声音
+  updatePlaque('lobby');
+  EXHIBITS.lobby.start();
+  tryAutoEnableAudio();
+})(window);
+
+  </script>
+</body>
+</html>
